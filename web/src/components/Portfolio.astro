@@ -136,8 +136,8 @@ const galeria = [...seriesInventario, ...series];
 
   .portfolio-obras {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: clamp(1rem, 3vw, 2rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 5vw, 4rem);
   }
 
   figure {
@@ -152,7 +152,7 @@ const galeria = [...seriesInventario, ...series];
   img {
     display: block;
     width: 100%;
-    aspect-ratio: 1;
+    max-height: 88dvh;
     object-fit: contain;
   }
 
@@ -165,14 +165,13 @@ const galeria = [...seriesInventario, ...series];
 
   dialog { width: min(94vw, 72rem); max-height: 94dvh; padding: 1rem; border: 1px solid var(--oscuro); background: var(--papel, #f7f5ef); color: var(--texto); }
   dialog::backdrop { background: #171815d9; }
-  dialog img { max-height: 76dvh; aspect-ratio: auto; }
+  dialog img { max-height: 76dvh; }
   .visor-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
   .visor-cabecera h2 { margin: 0; font: 650 1rem/1.3 system-ui, sans-serif; letter-spacing: normal; }
   .visor-cabecera button { background: var(--oscuro); color: #fff; padding: .4rem .8rem; border: 0; font: inherit; }
 
   @media (orientation: portrait) and (max-width: 40rem) {
-    .portfolio-obras { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-inline: -.85rem; }
-    .portfolio-obras img { max-height: 82dvh; aspect-ratio: auto; }
+    .portfolio-obras { margin-inline: -.85rem; }
     dialog { width: calc(100% - .5rem); max-width: none; max-height: calc(100dvh - .5rem); padding: .5rem; }
     dialog img { max-height: 85dvh; }
   }
