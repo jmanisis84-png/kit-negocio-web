@@ -2,13 +2,14 @@
 import { getContenido } from '../lib/contenido';
 
 const { portada } = await getContenido();
+const { imagen, imagenAlt } = Astro.props;
 ---
 <section class="portada-wajeto" aria-labelledby="titulo-wajeto">
   <div class="contenedor portada-wajeto-interior">
     <div class="portada-wajeto-texto">
       <p class="portada-wajeto-epigrafe">PLASTIOUT · 2080</p>
       <h1 id="titulo-wajeto">WAJETO</h1>
-      <p class="portada-wajeto-lema">Folclore del futuro</p>
+      <p class="portada-wajeto-lema">Tenemos que crear máquinas que nos permitan seguir fabricando máquinas, porque lo que no va a hacer nunca una máquina es fabricar máquinas.</p>
       <p class="portada-wajeto-universo">Plastilina psicotropical asturleonesa</p>
       <p class="portada-wajeto-presentacion">{portada.presentacion}</p>
       <div class="acciones">
@@ -17,8 +18,8 @@ const { portada } = await getContenido();
       </div>
     </div>
     <figure class="portada-wajeto-figura">
-      <img src="/portfolio/sacerdote-rata-plastilina.jpeg" alt="Sacerdote rata modelado en plastilina" fetchpriority="high" />
-      <figcaption>Sacerdote rata · Plastilina</figcaption>
+      <img src={imagen} alt={imagenAlt} width="1404" height="1536" fetchpriority="high" />
+      <figcaption>ZEN · Androide retrofuturista</figcaption>
     </figure>
   </div>
 </section>

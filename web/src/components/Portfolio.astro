@@ -13,30 +13,70 @@ const obras = [
   { archivo: 'exploracion-volumetrica', titulo: 'Exploración volumétrica' },
   { archivo: 'hoja-de-referencia', titulo: 'Hoja de referencia · Arcilla gris' },
   { archivo: 'perro-motero', titulo: 'Perro motero · Ilustración' },
-  { archivo: 'sacerdote-rata-plastilina', titulo: 'Sacerdote rata · Plastilina' },
-  { archivo: 'sacerdote-rata-espectral', titulo: 'Sacerdote rata · Variante espectral' },
+  { archivo: 'anciano-cian.webp', titulo: 'Anciano cian con bastón' },
+];
+const seriesInventario = [
+  { id: 'archivo-setentero', titulo: 'Archivo setentero', piezas: [
+    { archivo: 'inventario/50076.webp', titulo: 'Bañador paisley' },
+    { archivo: 'inventario/50075.webp', titulo: 'Retrato con chaleco bordado' },
+    { archivo: 'inventario/50074.webp', titulo: 'Retrato femenino vintage' },
+    { archivo: 'inventario/50072.webp', titulo: 'Bikini floral' },
+    { archivo: 'inventario/50073.webp', titulo: 'Piscina de hotel en Nevada' },
+  ] },
+  { id: 'zen', titulo: 'ZEN', piezas: [
+    { archivo: 'inventario/5c72e992-3e81-4562-90f7-ffb80c6ef42a-1_all_21163.webp', titulo: 'ZEN · Androide retrofuturista' },
+  ] },
+  { id: 'plastiout-502', titulo: 'PLASTIOUT · 502 y Lunar', piezas: [
+    { archivo: 'inventario/49774.webp', titulo: '502 · Detalle de las gafas rojas' },
+    { archivo: 'inventario/49775.webp', titulo: 'The 502 Operative · Figura en blíster' },
+    { archivo: 'inventario/49773.webp', titulo: '502 · Storyboard de ocho planos' },
+    { archivo: 'inventario/49762.webp', titulo: 'General Lunar · Casco transparente' },
+  ] },
+  { id: 'editorial-experimental', titulo: 'Editorial experimental', piezas: [
+    { archivo: 'inventario/49761.webp', titulo: 'Vestido plateado' },
+    { archivo: 'inventario/49760.webp', titulo: 'Retrato monocromo' },
+    { archivo: 'inventario/49759.webp', titulo: 'Variante espectral violeta' },
+  ] },
+  { id: 'dibujo-al-personaje', titulo: 'Del dibujo al personaje', piezas: [
+    { archivo: 'inventario/49757.webp', titulo: 'Boceto original a lápiz' },
+    { archivo: 'inventario/49756.webp', titulo: 'Versión entintada' },
+    { archivo: 'inventario/49755.webp', titulo: 'Transformación low-poly' },
+  ] },
+  { id: 'personajes-inventario', titulo: 'Personajes y folclore fantástico', piezas: [
+    { archivo: 'inventario/49764.webp', titulo: 'Personaje con máscara y orejas largas' },
+    { archivo: 'inventario/49758.webp', titulo: 'Personaje ceremonial con boina y bastón' },
+    { archivo: 'inventario/49747.webp', titulo: 'Caricatura escultórica con gafas y botas' },
+  ] },
+  { id: 'experimentacion-facial', titulo: 'Experimentación facial', piezas: [
+    { archivo: 'inventario/49776.webp', titulo: 'Rostro deformado contra cristal' },
+  ] },
 ];
 const series = [
-  { id: 'personajes', titulo: 'Personajes y criaturas', piezas: [0, 3, 5, 7, 12] },
-  { id: 'plastiout', titulo: 'PLASTIOUT y folclore fantástico', piezas: [6, 4, 13, 14] },
+  { id: 'personajes', titulo: 'Personajes y criaturas', piezas: [0, 3, 5, 7, 12, 13] },
+  { id: 'plastiout', titulo: 'PLASTIOUT y folclore fantástico', piezas: [6, 4] },
   { id: 'editorial', titulo: 'Retrato y caricatura', piezas: [1, 2, 8, 9] },
   { id: 'exploraciones', titulo: 'Estudios de volumen y referencias', piezas: [10, 11] },
-];
+].map(({ id, titulo, piezas }) => ({ id, titulo, piezas: piezas.map((indice) => obras[indice]) }));
+const galeria = [...seriesInventario, ...series];
 ---
 
 <section id="portfolio" aria-labelledby="titulo-portfolio">
   <div class="contenedor">
-    <h2 id="titulo-portfolio">Portfolio</h2>
-    {series.map(({ id, titulo, piezas }) => (
+    <div class="portfolio-cabecera">
+      <h2 id="titulo-portfolio">Portfolio</h2>
+      <nav class="portfolio-indice" aria-label="Series del portfolio">
+        {galeria.map(({ id, titulo }) => <a href={`#${id}`}>{titulo}</a>)}
+      </nav>
+    </div>
+    {galeria.map(({ id, titulo, piezas }) => (
       <div class="portfolio-serie" id={id}>
         <h3>{titulo}</h3>
         <div class="portfolio-obras">
-          {piezas.map((indice) => {
-            const { archivo, titulo: nombre } = obras[indice];
-            const imagen = `/portfolio/${archivo}.jpeg`;
+          {piezas.map(({ archivo, titulo: nombre }) => {
+            const imagen = `/portfolio/${archivo.includes('.') ? archivo : `${archivo}.jpeg`}`;
             return (
               <figure>
-                <a href={imagen} aria-label={`Ver imagen ampliada de ${nombre}`}>
+                <a href={imagen} data-obra={nombre} aria-label={`Ver imagen ampliada de ${nombre}`}>
                   <img src={imagen} alt="" loading="lazy" decoding="async" />
                 </a>
                 <figcaption>{nombre}</figcaption>
@@ -49,13 +89,54 @@ const series = [
   </div>
 </section>
 
+<dialog id="visor-portfolio" aria-labelledby="obra-ampliada">
+  <div class="visor-cabecera">
+    <h2 id="obra-ampliada"></h2>
+    <form method="dialog"><button autofocus>Cerrar</button></form>
+  </div>
+  <img alt="" />
+</dialog>
+
+<script>
+  const portfolio = document.querySelector('#portfolio');
+  const visor = document.querySelector<HTMLDialogElement>('#visor-portfolio');
+  const foto = visor?.querySelector('img');
+  const titulo = visor?.querySelector('#obra-ampliada');
+
+  if (portfolio && visor && foto && titulo && typeof visor.showModal === 'function') {
+    portfolio.addEventListener('click', (evento) => {
+      if (!(evento instanceof MouseEvent) || !(evento.target instanceof Element)) return;
+      if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      const enlace = evento.target.closest<HTMLAnchorElement>('a[data-obra]');
+      if (!enlace) return;
+
+      evento.preventDefault();
+      titulo.textContent = enlace.dataset.obra ?? '';
+      foto.src = enlace.href;
+      visor.showModal();
+    });
+  }
+</script>
+
 <style>
-  .portfolio-serie + .portfolio-serie { margin-top: 3rem; }
-  .portfolio-serie h3 { font-size: clamp(1.3rem, 3vw, 2rem); margin: 0 0 1rem; }
+  .portfolio-cabecera { display: grid; gap: .5rem; margin-bottom: 3rem; }
+  .portfolio-cabecera h2 { margin-bottom: .5rem; }
+  .portfolio-indice { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .portfolio-indice a {
+    padding: .3rem .65rem;
+    border: 1px solid var(--linea, #bcb6a9);
+    color: var(--oscuro);
+    font-size: .9rem;
+    text-decoration: none;
+  }
+  .portfolio-indice a:hover { background: var(--papel, #fff); text-decoration: underline; }
+  .portfolio-serie { scroll-margin-top: 1rem; }
+  .portfolio-serie + .portfolio-serie { margin-top: 3.5rem; }
+  .portfolio-serie h3 { border-top: 1px solid var(--linea, #bcb6a9); padding-top: .8rem; font-size: clamp(1.3rem, 3vw, 2rem); margin: 0 0 1.2rem; }
 
   .portfolio-obras {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
     gap: clamp(1rem, 3vw, 2rem);
   }
 
@@ -63,29 +144,37 @@ const series = [
     display: grid;
     grid-template-rows: 1fr auto;
     margin: 0;
-    padding: .55rem;
-    border-radius: 1.65rem 1.9rem 1.45rem 1.8rem;
-    background: var(--arcilla, var(--oscuro));
-    box-shadow: inset 0 2px 3px #ffffff5c, 0 5px 0 #21123330;
   }
 
-  figure:nth-child(3n + 2) { --arcilla: #fbb28a; }
-  figure:nth-child(3n + 3) { --arcilla: #c6dc62; }
-  figure:nth-child(3n + 1) { --arcilla: #e8c1f8; }
-  a { display: block; border-radius: 1.18rem; }
+  figure a { display: block; background: var(--papel, #f7f5ef); }
+  figure a:hover { outline: 1px solid var(--oscuro); }
 
   img {
     display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: contain;
-    background: #261b35;
-    border-radius: inherit;
   }
 
   figcaption {
-    color: #261b35;
-    padding: .7rem .65rem .4rem;
-    font-weight: 700;
+    color: #292823;
+    padding-top: .45rem;
+    font-size: .9rem;
+    font-weight: 650;
+  }
+
+  dialog { width: min(94vw, 72rem); max-height: 94dvh; padding: 1rem; border: 1px solid var(--oscuro); background: var(--papel, #f7f5ef); color: var(--texto); }
+  dialog::backdrop { background: #171815d9; }
+  dialog img { max-height: 76dvh; aspect-ratio: auto; }
+  .visor-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+  .visor-cabecera h2 { margin: 0; font: 650 1rem/1.3 system-ui, sans-serif; letter-spacing: normal; }
+  .visor-cabecera button { background: var(--oscuro); color: #fff; padding: .4rem .8rem; border: 0; font: inherit; }
+
+  @media (orientation: landscape) and (max-height: 36rem) and (pointer: coarse) {
+    .portfolio-obras { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .portfolio-obras img { height: 82dvh; aspect-ratio: auto; }
+    dialog { width: 100%; max-width: none; max-height: 100dvh; padding: .35rem .65rem; }
+    dialog img { height: calc(100dvh - 3.25rem); max-height: none; }
+    .visor-cabecera { margin-bottom: .25rem; }
   }
 </style>

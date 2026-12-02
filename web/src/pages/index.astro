@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortadaWajeto from '../components/PortadaWajeto.astro';
-import '../styles/asturtropical.css';
+import '../styles/wajeto.css';
 import Portfolio from '../components/Portfolio.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
@@ -15,10 +15,12 @@ import Reservas from '../components/Reservas.astro';
 import ConsultaWhatsapp from '../components/ConsultaWhatsapp.astro';
 import Contact from '../components/Contact.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
+const imagen = '/portfolio/inventario/5c72e992-3e81-4562-90f7-ffb80c6ef42a-1_all_21163.webp';
+const imagenAlt = 'ZEN, androide retrofuturista en turquesa y crema';
 ---
-<BaseLayout asturtropical imagen="/portfolio/sacerdote-rata-plastilina.jpeg" imagenAlt="Sacerdote rata modelado en plastilina">
+<BaseLayout clasePagina="wajeto" {imagen} {imagenAlt}>
   <DatosEstructurados slot="head" />
-  <PortadaWajeto />
+  <PortadaWajeto {imagen} {imagenAlt} />
   <Portfolio />
   <Services />
   <section id="laboratorio" class="alt" aria-labelledby="titulo-laboratorio">

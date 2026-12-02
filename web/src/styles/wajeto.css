@@ -1,0 +1,129 @@
+.wajeto {
+  --principal: #215940;
+  --oscuro: #152e25;
+  --suave: #dae9e1;
+  --texto: #172f25;
+  --papel: #f7f4e3;
+  --fondo: #e7efb9;
+  --linea: #879b7e;
+  --tinta-cartel: #112c23;
+  --verde-cartel: #deed83;
+  --rosa-cartel: #f1a8bc;
+  background: var(--fondo);
+}
+
+.wajeto .contenedor { max-width: 77rem; }
+.wajeto > header { background: var(--verde-cartel); border-bottom: 2px solid var(--tinta-cartel); }
+.wajeto > header .contenedor { flex-direction: row; padding-block: 1.1rem; gap: .75rem 1.5rem; }
+.wajeto .marca { font: 950 1.65rem/.9 "Arial Black", system-ui, sans-serif; letter-spacing: -.09em; }
+.wajeto > header nav { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; }
+.wajeto > header nav a {
+  margin: 0;
+  color: var(--oscuro);
+  font-size: .95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: normal;
+}
+
+.wajeto .portada-wajeto {
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+  overflow: hidden;
+  color: var(--papel);
+  background-color: var(--tinta-cartel);
+  background-image: radial-gradient(circle, #f7f4e32b .7px, transparent .9px);
+  background-size: 7px 7px;
+}
+.portada-wajeto-interior {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.portada-wajeto-epigrafe {
+  display: inline-block;
+  margin: 0 0 1.2rem;
+  padding: .3rem .6rem;
+  background: var(--rosa-cartel);
+  color: var(--tinta-cartel);
+  font-family: ui-monospace, monospace;
+  font-size: .875rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+
+.wajeto #titulo-wajeto {
+  margin: 0;
+  color: var(--verde-cartel);
+  font: 950 clamp(3rem, 10.5vw, 9rem)/.86 "Arial Black", system-ui, sans-serif;
+  letter-spacing: -.095em;
+  overflow-wrap: normal;
+}
+
+.portada-wajeto-lema {
+  margin: 1.25rem 0 .45rem;
+  font: 500 clamp(1.35rem, 2.5vw, 2.2rem)/1.2 Georgia, serif;
+  letter-spacing: -.025em;
+}
+
+.portada-wajeto-universo { margin: 0 0 .75rem; font-weight: 650; }
+.portada-wajeto-presentacion { max-width: 42ch; margin: 0; }
+.portada-wajeto-figura {
+  margin: .75rem .85rem;
+  padding: .6rem;
+  transform: rotate(2.5deg);
+  background: var(--papel);
+  color: var(--texto);
+  box-shadow: .65rem .65rem 0 var(--rosa-cartel);
+}
+.portada-wajeto-figura img { width: 100%; max-height: 34rem; object-fit: contain; }
+.portada-wajeto-figura figcaption { padding: .65rem .25rem .15rem; border-top: 1px solid var(--linea); font: .9rem/1.5 ui-monospace, monospace; }
+
+.wajeto .boton {
+  border: 1px solid var(--oscuro);
+  border-radius: 0;
+  background: var(--oscuro);
+  color: var(--papel);
+  font-size: .95rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.wajeto .boton.secundario { background: transparent; color: var(--oscuro); }
+.wajeto .boton:hover { background: var(--principal); color: var(--papel); }
+.wajeto .portada-wajeto .boton { background: var(--verde-cartel); color: var(--tinta-cartel); border-color: var(--verde-cartel); }
+.wajeto .portada-wajeto .boton.secundario { background: transparent; color: var(--verde-cartel); }
+.wajeto .portada-wajeto .boton:hover { background: var(--rosa-cartel); color: var(--tinta-cartel); border-color: var(--rosa-cartel); }
+.wajeto h2 { font: 950 clamp(2.2rem, 6vw, 4.5rem)/.95 "Arial Black", system-ui, sans-serif; letter-spacing: -.075em; }
+.wajeto #portfolio { border-block: 1px solid var(--linea); }
+.wajeto #servicios { background: var(--papel); }
+.wajeto #laboratorio { background: var(--rosa-cartel); }
+.wajeto .tarjeta { border: 1px solid var(--linea); border-radius: 0; padding: clamp(1.1rem, 3vw, 1.8rem); }
+.wajeto .tarjeta p:last-child { margin-bottom: 0; }
+.wajeto > footer { background: var(--oscuro); color: var(--papel); }
+.wajeto > footer a { color: var(--papel); }
+
+@media (max-width: 48rem) {
+  .portada-wajeto-interior { grid-template-columns: minmax(0, 1fr); }
+  .wajeto #titulo-wajeto { font-size: clamp(2.7rem, 15vw, 6.2rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.wajeto) { scroll-behavior: auto; }
+}
+
+@media (any-pointer: fine) {
+  .wajeto {
+    --cursor-mosca: url("/cursor-mosca.svg") 11 8;
+    cursor: var(--cursor-mosca), auto;
+  }
+
+  .wajeto :is(a, button, summary, label[for], input[type="checkbox"], input[type="radio"]) {
+    cursor: var(--cursor-mosca), pointer;
+  }
+
+  .wajeto :is(textarea, input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], input[type="url"], input[type="password"]) {
+    cursor: text;
+  }
+}
