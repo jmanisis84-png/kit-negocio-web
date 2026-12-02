@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
+import PortadaWajeto from '../components/PortadaWajeto.astro';
+import '../styles/asturtropical.css';
+import Portfolio from '../components/Portfolio.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
 import Resenas from '../components/Resenas.astro';
@@ -14,10 +16,20 @@ import ConsultaWhatsapp from '../components/ConsultaWhatsapp.astro';
 import Contact from '../components/Contact.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 ---
-<BaseLayout>
+<BaseLayout asturtropical imagen="/portfolio/sacerdote-rata-plastilina.jpeg" imagenAlt="Sacerdote rata modelado en plastilina">
   <DatosEstructurados slot="head" />
-  <Hero />
+  <PortadaWajeto />
+  <Portfolio />
   <Services />
+  <section id="laboratorio" class="alt" aria-labelledby="titulo-laboratorio">
+    <div class="contenedor">
+      <h2 id="titulo-laboratorio">Laboratorio creativo</h2>
+      <p>Pruebas de volumen, texturas y acabados para explorar cómo cambia un personaje al pasar del dibujo a una imagen con apariencia 3D.</p>
+      <div class="acciones">
+        <a class="boton" href="#exploraciones">Ver pruebas de material</a>
+      </div>
+    </div>
+  </section>
   <Secciones lugar="despues-servicios" />
   <UltimosProductos />
   <About />

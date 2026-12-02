@@ -7,7 +7,9 @@ const menuPaginas = paginasMenu(c);
   <div class="contenedor">
     <a class="marca" href="/">{c.negocio.nombre}</a>
     <nav aria-label="Principal">
+      <a href="/#portfolio">Portfolio</a>
       <a href="/#servicios">Servicios</a>
+      <a href="/#laboratorio">Laboratorio</a>
       {catalogoVisible(c) && <a href="/catalogo">{c.catalogo.titulo}</a>}
       {c.sobre.mostrar && <a href="/#sobre">Quiénes somos</a>}
       {menuPaginas.map((p) => <a href={`/${p.slug}`}>{p.textoMenu || p.titulo}</a>)}

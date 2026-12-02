@@ -1,0 +1,188 @@
+.asturtropical {
+  --principal: #283ab0;
+  --oscuro: #281536;
+  --suave: #f0e2fa;
+  --texto: #281536;
+  --lima: #f3db60;
+  --coral: #fa8ac2;
+  --crema: #fbf3e5;
+  background: var(--crema);
+}
+
+.asturtropical .contenedor { max-width: 77rem; }
+.asturtropical > header {
+  background: #d2e78f;
+  border-bottom: 2px solid var(--oscuro);
+}
+
+.asturtropical > header .contenedor {
+  flex-direction: row;
+  gap: .4rem 1.5rem;
+  padding-block: .9rem;
+}
+
+.asturtropical .marca {
+  color: var(--oscuro);
+  font: 900 1.55rem/1 "Arial Black", system-ui, sans-serif;
+  letter-spacing: -.08em;
+}
+
+.asturtropical > header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.15rem;
+}
+
+.asturtropical > header nav a {
+  margin: 0;
+  color: var(--oscuro);
+  font-size: .9rem;
+  font-weight: 750;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.asturtropical .portada-wajeto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+  border-bottom: 2px solid var(--oscuro);
+  background:
+    radial-gradient(ellipse at 92% 16%, #f978b9 0%, transparent 36%),
+    radial-gradient(ellipse at 6% 91%, #a8adff 0%, transparent 52%),
+    #f0c4ef;
+}
+
+.portada-wajeto::before,
+.portada-wajeto::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.portada-wajeto::before {
+  width: 51%;
+  height: 56%;
+  right: -9%;
+  bottom: -31%;
+  transform: rotate(-15deg);
+  border-radius: 48% 58% 10% 12%;
+  background: #598650;
+  box-shadow: inset 0 17px 30px #b8db85, -12rem 5rem 0 1.5rem #82a458;
+}
+
+.portada-wajeto::after {
+  width: clamp(3rem, 9vw, 8rem);
+  aspect-ratio: 1;
+  top: 8%;
+  right: 3%;
+  border-radius: 48% 52% 54% 46%;
+  background: #ffcd56;
+  box-shadow: inset 8px 8px 16px #fff3a7, inset -8px -8px 16px #ee814a;
+}
+
+.portada-wajeto-interior {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+  align-items: center;
+  gap: clamp(1.7rem, 5vw, 5rem);
+}
+
+.portada-wajeto-epigrafe {
+  margin: 0 0 .7rem;
+  font-weight: 800;
+  font-size: .9rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.asturtropical #titulo-wajeto {
+  margin: 0 0 .85rem;
+  font: 1000 clamp(3.35rem, 9vw, 8.5rem)/.87 "Arial Black", system-ui, sans-serif;
+  letter-spacing: -.085em;
+  color: var(--lima);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--oscuro);
+  text-shadow: 0 .075em var(--oscuro), 0 .1em #774d9f;
+  overflow-wrap: normal;
+}
+
+.portada-wajeto-lema {
+  max-width: 23ch;
+  margin: 1.45rem 0 .65rem;
+  font-size: clamp(1.55rem, 3.4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+
+.portada-wajeto-presentacion { max-width: 42ch; margin: 0; }
+.portada-wajeto-universo { margin: 0 0 .65rem; font-weight: 750; }
+
+.portada-wajeto-figura {
+  margin: 0;
+  padding: clamp(.55rem, 1.4vw, 1rem);
+  background: var(--coral);
+  border: 2px solid var(--oscuro);
+  border-radius: 43% 46% 11% 10% / 25% 28% 7% 8%;
+  box-shadow: 0 .55rem 0 var(--oscuro), inset 0 .32rem .5rem #ffe6c3;
+}
+
+.portada-wajeto-figura img {
+  width: 100%;
+  aspect-ratio: 1 / 1.06;
+  object-fit: cover;
+  border-radius: 43% 46% 8% 8% / 25% 28% 6% 6%;
+  background: var(--oscuro);
+}
+
+.portada-wajeto-figura figcaption {
+  padding: .5rem .3rem .1rem;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.asturtropical .boton {
+  border: 2px solid var(--oscuro);
+  border-radius: 999px;
+  background: var(--lima);
+  color: var(--oscuro);
+  box-shadow: 0 3px var(--oscuro);
+  font-size: .95rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.asturtropical .boton.secundario { background: var(--crema); }
+.asturtropical .boton:hover { background: var(--coral); }
+.asturtropical h2 { font-size: clamp(2rem, 5vw, 3.8rem); letter-spacing: -.055em; }
+.asturtropical #portfolio { background: #eee1fa; }
+.asturtropical #servicios { background: var(--crema); }
+
+.asturtropical .tarjeta {
+  border: 2px solid var(--oscuro);
+  border-radius: 1.75rem 1.95rem 1.65rem 2rem;
+  background: #fbd4c8;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  box-shadow: 0 4px var(--oscuro);
+}
+
+.asturtropical .tarjeta:nth-child(3n + 2) { background: var(--lima); }
+.asturtropical .tarjeta:nth-child(3n + 3) { background: #e6cef7; }
+.asturtropical .tarjeta p:last-child { margin-bottom: 0; }
+.asturtropical > footer { background: var(--oscuro); color: var(--crema); }
+.asturtropical > footer a { color: var(--crema); }
+
+@media (max-width: 48rem) {
+  .portada-wajeto-interior { grid-template-columns: minmax(0, 1fr); }
+  .asturtropical #titulo-wajeto { font-size: clamp(2.7rem, 13vw, 6.2rem); }
+  .portada-wajeto-figura { width: min(100%, 27rem); justify-self: center; }
+  .portada-wajeto::after { top: auto; bottom: 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.asturtropical) { scroll-behavior: auto; }
+}

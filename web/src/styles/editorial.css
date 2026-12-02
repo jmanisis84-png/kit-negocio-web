@@ -1,15 +1,16 @@
 /* Estilo «Editorial»: tipografía con serifa, mucho espacio, líneas finas y poca decoración.
    Solo se aplica con <html data-estilo="editorial">. */
-[data-estilo="editorial"] h1, [data-estilo="editorial"] h2, [data-estilo="editorial"] h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.01em; }
+[data-estilo="editorial"] { --fuente-titulares: "Arial Black", "Segoe UI", system-ui, sans-serif; }
+[data-estilo="editorial"] h1, [data-estilo="editorial"] h2, [data-estilo="editorial"] h3 { font-family: var(--fuente-titulares); font-weight: 900; letter-spacing: -.035em; }
 [data-estilo="editorial"] h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
 [data-estilo="editorial"] section { padding: 5rem 0; }
-[data-estilo="editorial"] .alt, [data-estilo="editorial"] .portada { background: #fff; }
+[data-estilo="editorial"] .alt, [data-estilo="editorial"] .portada { background: var(--suave); }
 [data-estilo="editorial"] .alt { border-top: 1px solid #ddd; }
 
 /* Cabecera centrada, discreta */
 [data-estilo="editorial"] header { border-bottom: 1px solid #ddd; }
 [data-estilo="editorial"] header .contenedor { flex-direction: column; padding-top: 1.5rem; padding-bottom: 1.25rem; gap: .75rem; }
-[data-estilo="editorial"] .marca { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.7rem; letter-spacing: .02em; }
+[data-estilo="editorial"] .marca { font-family: var(--fuente-titulares); font-weight: 900; font-size: 1.7rem; letter-spacing: -.04em; }
 [data-estilo="editorial"] header nav a { color: var(--oscuro); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; margin: 0 .65rem; }
 [data-estilo="editorial"] header nav a:hover { text-decoration: underline; text-underline-offset: .35rem; }
 

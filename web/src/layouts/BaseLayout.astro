@@ -16,6 +16,7 @@ interface Props {
   tipo?: 'website' | 'article';
   fechaPublicacion?: string;
   fechaModificacion?: string;
+  asturtropical?: boolean;
 }
 const c = await getContenido();
 const {
@@ -27,6 +28,7 @@ const {
   tipo = 'website',
   fechaPublicacion,
   fechaModificacion,
+  asturtropical = false,
 } = Astro.props;
 const t = temas[c.negocio.tema] ?? temas.verde;
 const estilo = estilos.includes(c.negocio.estilo) ? c.negocio.estilo : 'clasico';
@@ -67,7 +69,7 @@ const pixel = valido(c.buscadores.metaPixel, /^\d{8,20}$/);
     <slot name="head" />
     {searchConsole && <meta name="google-site-verification" content={searchConsole} />}
   </head>
-  <body>
+  <body class={asturtropical ? 'asturtropical' : undefined}>
     {c.esEjemplo && <div class="aviso-ejemplo">Negocio ficticio de ejemplo para el curso: los datos no son reales.</div>}
     <Header />
     <main><slot /></main>
