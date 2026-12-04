@@ -55,7 +55,7 @@
 
 .wajeto #titulo-wajeto {
   margin: 0;
-  color: var(--verde-cartel);
+  color: #ff4545;
   font: 950 clamp(3rem, 10.5vw, 9rem)/.86 "Arial Black", system-ui, sans-serif;
   letter-spacing: -.095em;
   overflow-wrap: normal;
