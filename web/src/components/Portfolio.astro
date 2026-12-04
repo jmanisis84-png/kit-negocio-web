@@ -1,4 +1,6 @@
 ---
+import { delDibujoAlPersonaje } from '../data/del-dibujo-al-personaje';
+
 const obras = [
   { archivo: 'escultura-de-personaje', titulo: 'Escultura de personaje' },
   { archivo: 'retrato-y-expresion', titulo: 'Retrato y expresión' },
@@ -37,11 +39,7 @@ const seriesInventario = [
     { archivo: 'inventario/49760.webp', titulo: 'Retrato monocromo' },
     { archivo: 'inventario/49759.webp', titulo: 'Variante espectral violeta' },
   ] },
-  { id: 'dibujo-al-personaje', titulo: 'Del dibujo al personaje', piezas: [
-    { archivo: 'inventario/49757.webp', titulo: 'Boceto original a lápiz' },
-    { archivo: 'inventario/49756.webp', titulo: 'Versión entintada' },
-    { archivo: 'inventario/49755.webp', titulo: 'Transformación low-poly' },
-  ] },
+  { ...delDibujoAlPersonaje, piezas: delDibujoAlPersonaje.piezas.slice(0, 1) },
   { id: 'personajes-inventario', titulo: 'Personajes y folclore fantástico', piezas: [
     { archivo: 'inventario/49764.webp', titulo: 'Personaje con máscara y orejas largas' },
     { archivo: 'inventario/49758.webp', titulo: 'Personaje ceremonial con boina y bastón' },
@@ -71,6 +69,9 @@ const galeria = [...seriesInventario, ...series];
     {galeria.map(({ id, titulo, piezas }) => (
       <div class="portfolio-serie" id={id}>
         <h3>{titulo}</h3>
+        {id === delDibujoAlPersonaje.id && (
+          <p><a href={delDibujoAlPersonaje.url}>Ver la serie completa: {titulo}</a></p>
+        )}
         <div class="portfolio-obras">
           {piezas.map(({ archivo, titulo: nombre }) => {
             const imagen = `/portfolio/${archivo.includes('.') ? archivo : `${archivo}.jpeg`}`;
