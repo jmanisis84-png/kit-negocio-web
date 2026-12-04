@@ -11,7 +11,7 @@ const { contacto, negocio } = c;
     <p>{contacto.texto}</p>
     <ul>
       {negocio.telefono && <li>Teléfono: <a href={`tel:${negocio.telefono.replace(/\s/g, '')}`}>{negocio.telefono}</a></li>}
-      {negocio.email && <li>Email: <a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>}
+      <li>Correo electrónico: <a href="mailto:jmanisis84@gmail.com">jmanisis84@gmail.com</a></li>
       {negocio.zona && <li>Zona: {negocio.zona}</li>}
     </ul>
     {contacto.mostrarFormulario && (
