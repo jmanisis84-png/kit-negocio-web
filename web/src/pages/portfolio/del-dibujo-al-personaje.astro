@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { delDibujoAlPersonaje as serie } from '../../data/del-dibujo-al-personaje';
+import '../../styles/wajeto.css';
+
+const enNetlify = process.env.NETLIFY === 'true';
+const imagen = (archivo: string) => `/portfolio/${archivo}`;
+const miniatura = (url: string, ancho: number) =>
+  `/.netlify/images?url=${encodeURIComponent(url)}&w=${ancho}`;
+---
+<BaseLayout titulo={serie.titulo} descripcion={serie.descripcion} clasePagina="wajeto">
+  <section class="serie" aria-labelledby="titulo-serie">
+    <div class="contenedor">
+      <a href="/#dibujo-al-personaje">Volver al portfolio</a>
+      <h1 id="titulo-serie">{serie.titulo}</h1>
+      <p>{serie.descripcion}</p>
+      <div class="piezas">
+        {serie.piezas.map(({ archivo, titulo, alt }, indice) => {
+          const url = imagen(archivo);
+          return (
+            <figure>
+              <a href={url}>
+                <img
+                  src={url}
+                  srcset={enNetlify ? `${miniatura(url, 480)} 480w, ${miniatura(url, 800)} 800w, ${miniatura(url, 1200)} 1200w` : undefined}
+                  sizes={enNetlify ? '(min-width: 62rem) 56rem, 92vw' : undefined}
+                  alt={alt}
+                  width="800"
+                  height="600"
+                  loading={indice === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span>Ver imagen original</span>
+              </a>
+              <figcaption>{titulo}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .serie { padding-block: clamp(2rem, 6vw, 5rem); }
+  .serie .contenedor { max-width: 58rem; }
+  .serie h1 { margin-block: 1.25rem .75rem; }
+  .piezas { display: grid; gap: 2rem; margin-top: 2rem; }
+  figure { margin: 0; }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: var(--papel);
+  }
+  figcaption { margin-top: .25rem; font-weight: 650; }
+</style>
