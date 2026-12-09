@@ -115,7 +115,7 @@
 
 @media (any-pointer: fine) {
   .wajeto {
-    --cursor-mosca: url("/cursor-mosca.svg") 11 8;
+    --cursor-mosca: url("/cursor-mosca.svg") 16 7;
     cursor: var(--cursor-mosca), auto;
   }
 
