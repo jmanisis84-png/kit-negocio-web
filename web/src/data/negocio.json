@@ -119,6 +119,7 @@
     "titulo": "WAJETO | Diseño de personajes e ilustración",
     "descripcion": "Diseño de personajes, ilustración por encargo y transformación visual con IA desde Madrid y online.",
     "publicarLlmsTxt": true,
+    "publicarSitemap": true,
     "searchConsole": "",
     "ga4": "",
     "gtm": "",
@@ -139,7 +140,6 @@
     "titulo": "Blog",
     "introduccion": "",
     "comentarios": false,
-    "cusdisId": "",
     "entradas": []
   },
   "catalogo": {

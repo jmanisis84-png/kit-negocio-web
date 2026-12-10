@@ -20,7 +20,8 @@ Base común del curso (`COMM0006` / `IFCT029PO`). Reúne en un solo repositorio 
 - [GUIA-MODULOS.md](GUIA-MODULOS.md): funciones opcionales (consulta por WhatsApp + hoja de Google y reservas con Google Calendar).
 - [GUIA-PANEL.md](GUIA-PANEL.md): usar el panel día a día.
 - [CALENDARIO-EDITORIAL.md](CALENDARIO-EDITORIAL.md): plantilla de calendario semanal y flujo práctico «1 artículo del blog → 3 piezas para redes».
-- [CAMBIOS.md](CAMBIOS.md): historial de mejoras del kit y qué pasos extra hay que hacer al actualizar tu fork (`Sync fork` + `git pull`).
+- [FRASES-AGENTE.md](FRASES-AGENTE.md): chuleta rápida de frases listas para pedirle cambios al agente (arranque, actualizar desde origen, diseño sin romper Sanity, rescate y comprobaciones).
+- [CAMBIOS.md](CAMBIOS.md): historial de mejoras del kit y qué pasos extra hay que hacer al actualizar tu fork (`Sync fork` o `upstream` + `git pull`).
 - [AGENTS.md](AGENTS.md) *(y [CLAUDE.md](CLAUDE.md))*: mapa técnico y reglas para modificar Astro y Sanity con un agente de código.
 
 ## Qué incluye
@@ -30,7 +31,7 @@ Base común del curso (`COMM0006` / `IFCT029PO`). Reúne en un solo repositorio 
 - **Redes sociales:** Instagram, YouTube, TikTok, Facebook y una más, en el pie.
 - **Opcionales, apagados por defecto:**
   - **Reseñas y perfiles verificados:** bloque en portada con sellos y enlaces directos a perfiles públicos verificables (**Google Maps**, **ProvenExpert**, **Trustpilot**, **LinkedIn**, **Doctoralia**, **Habitissimo**, **TripAdvisor / TheFork** u otros directorios sectoriales), botón opcional para dejar reseña y tarjetas de reseñas reales con enlace a su fuente, sin scripts pesados ni cookies de terceros. Añade además los perfiles a `sameAs` en JSON-LD y a `/llms.txt`.
-  - **Blog:** listado, entradas, **categorías** (`/blog/categoria/…`) y **etiquetas** (`/blog/etiqueta/…`), galería de fotos (en el cuerpo o al final de la entrada), bloque «En resumen» para lectura rápida e IA, preguntas frecuentes por entrada, **botones para compartir** (WhatsApp, LinkedIn, X y copiar enlace, sin librerías externas ni cookies), **comentarios moderados** opcionales (con Cusdis) y feed `/rss.xml`.
+  - **Blog:** listado, entradas, **categorías** (`/blog/categoria/…`) y **etiquetas** (`/blog/etiqueta/…`), galería de fotos (en el cuerpo o al final de la entrada), bloque «En resumen» para lectura rápida e IA, preguntas frecuentes por entrada, **botones para compartir** (WhatsApp, LinkedIn, X y copiar enlace, sin librerías externas ni cookies), **comentarios moderados** opcionales guardados en Sanity (función de Netlify + moderación en Studio, 0 cookies de terceros) y feed `/rss.xml`.
   - **Newsletter:** formulario con Brevo mediante una función de Netlify.
   - **Catálogo:** categorías y productos, con ficha propia, carrusel en portada y botón «Consultar» que rellena el formulario.
   - **Tienda:** enlaces de pago de Stripe en los productos y página de condiciones de venta (física o digital). Sin carrito.

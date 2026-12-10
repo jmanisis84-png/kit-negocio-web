@@ -192,6 +192,7 @@ export default defineConfig({
                   .items([
                     itemUnico(S, 'blogAjustes'),
                     S.documentTypeListItem('entrada').title('Entradas del blog'),
+                    S.documentTypeListItem('comentario').title('Comentarios por moderar'),
                   ]),
               ),
             S.listItem()
@@ -220,6 +221,7 @@ export default defineConfig({
                     itemUnico(S, 'reservas'),
                     S.divider(),
                     itemUnico(S, 'buscadores'),
+                    S.documentTypeListItem('redireccion').title('Redirecciones 301'),
                     itemUnico(S, 'legal'),
                   ]),
               ),

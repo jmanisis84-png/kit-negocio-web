@@ -10,13 +10,17 @@ export { optimizada };
 
 export type FotoGaleria = { url: string; alt: string; pie: string };
 
+export type ComentarioItem = { entradaId: string; autor: string; texto: string; fecha: string };
+
 // El texto de cada entrada se guarda ya convertido a HTML (cuerpoHtml)
 export type Entrada = {
-  slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
+  id: string; slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
   imagen: string; alt: string; galeria: FotoGaleria[];
   autor: string; autorRol: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
   comentarios: 'heredar' | 'activados' | 'desactivados';
-  seoTitulo: string; seoDescripcion: string; noindex: boolean; cuerpoHtml: string;
+  seoTitulo: string; seoDescripcion: string; noindex: boolean;
+  canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
+  cuerpoHtml: string;
 };
 export type Categoria = { slug: string; nombre: string; descripcion: string; orden: number; imagen: string; alt: string };
 export type Producto = {
@@ -30,8 +34,10 @@ export type Pagina = {
   mostrar: boolean; mostrarEnMenu: boolean; orden: number; textoMenu: string;
   mostrarContacto: boolean; textoBotonContacto: string; mostrarNewsletter: boolean;
   seoTitulo: string; seoDescripcion: string; noindex: boolean;
+  canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
   faqs: { pregunta: string; respuesta: string }[]; cuerpoHtml: string;
 };
+export type Redireccion = { origen: string; destino: string; codigo: 301 | 302 };
 export type BotonEnlace = { etiqueta: string; url: string; destacado: boolean };
 export type EnlacesConfig = {
   mostrar: boolean; titulo: string; bio: string; imagen: string; alt: string;
@@ -47,12 +53,13 @@ export type ResenasConfig = {
   perfiles: PerfilResenas[]; lista: ResenaItem[];
 };
 export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas'> & {
-  blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[] };
+  blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[]; comentariosLista: ComentarioItem[] };
   catalogo: { mostrar: boolean; titulo: string; introduccion: string; textoBoton: string; tienda: boolean; textoBotonPago: string; categorias: Categoria[]; productos: Producto[] };
   secciones: Seccion[];
   paginas: Pagina[];
   enlaces: EnlacesConfig;
   resenas: ResenasConfig;
+  redirecciones: Redireccion[];
 };
 
 const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
@@ -83,7 +90,7 @@ const consulta = `{
   "newsletter": *[_id == "newsletter"][0]{mostrar, titulo, texto, textoBoton, consentimiento},
   "consultaWhatsapp": *[_id == "consultaWhatsapp"][0]{mostrar, titulo, texto, textoBoton, consentimiento},
   "reservas": *[_id == "reservas"][0]{mostrar, titulo, texto, textoBoton, consentimiento, duraciones, precioPorHora, horaInicio, horaFin, dias, antelacionHoras, diasMaximos},
-  "buscadores": *[_id == "buscadores"][0]{titulo, descripcion, publicarLlmsTxt, searchConsole, ga4, gtm, metaPixel, "imagenCompartir": imagenCompartir.asset->url},
+  "buscadores": *[_id == "buscadores"][0]{titulo, descripcion, publicarLlmsTxt, publicarSitemap, searchConsole, ga4, gtm, metaPixel, "imagenCompartir": imagenCompartir.asset->url},
   "legal": *[_id == "legal"][0]{titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones},
   "catalogoAjustes": *[_id == "catalogoAjustes"][0]{mostrar, titulo, introduccion, textoBoton, tienda, textoBotonPago},
   "categorias": *[_type == "categoria" && defined(slug.current)] | order(orden asc){
@@ -94,11 +101,14 @@ const consulta = `{
     precio, precioTexto, enlacePago, disponible, destacado, orden, "creado": _createdAt,
     descripcion[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
-  "blogAjustes": *[_id == "blogAjustes"][0]{mostrar, titulo, introduccion, comentarios, cusdisId},
+  "blogAjustes": *[_id == "blogAjustes"][0]{mostrar, titulo, introduccion, comentarios},
+  "comentariosLista": *[_type == "comentario" && aprobado == true && defined(entrada._ref)] | order(fecha asc){
+    "entradaId": entrada._ref, autor, texto, fecha
+  },
   "entradas": *[_type == "entrada" && defined(slug.current)] | order(fecha desc){
-    "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
+    _id, "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
     galeria[]{alt, pie, "url": asset->url},
-    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex,
+    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "secciones": *[_type == "seccion" && mostrar != false] | order(orden asc){
@@ -108,20 +118,22 @@ const consulta = `{
   "paginas": *[_type == "pagina" && mostrar != false && defined(slug.current)] | order(orden asc, _createdAt desc){
     "slug": slug.current, titulo, tipo, subtitulo, "imagen": imagen.asset->url, "alt": imagen.alt,
     mostrar, mostrarEnMenu, orden, textoMenu, mostrarContacto, textoBotonContacto, mostrarNewsletter,
-    seoTitulo, seoDescripcion, noindex, faqs[]{pregunta, respuesta},
+    seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt, faqs[]{pregunta, respuesta},
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "enlaces": *[_id == "enlaces"][0]{
     mostrar, titulo, bio, "imagen": imagen.asset->url, "alt": imagen.alt,
     botones[]{etiqueta, url, destacado},
     mostrarWhatsapp, mostrarUltimasEntradas, mostrarRedes, noindex
-  }
+  },
+  "redirecciones": *[_type == "redireccion" && activa != false]{origen, destino, codigo}
 }`;
 
 // Rellena lo que falte en una entrada para que la web nunca se rompa
 function normalizar(e: any, cuerpoHtml: string): Entrada {
   const modoComentarios = e.comentarios === 'activados' || e.comentarios === 'desactivados' ? e.comentarios : 'heredar';
   return {
+    id: e._id ?? e.slug,
     slug: e.slug, titulo: e.titulo, fecha: e.fecha,
     categoria: e.categoria ?? '', resumen: e.resumen ?? '', respuestaDirecta: e.respuestaDirecta ?? '',
     imagen: optimizada(e.imagen, 'w=800&auto=format'), alt: e.alt ?? '',
@@ -134,6 +146,9 @@ function normalizar(e: any, cuerpoHtml: string): Entrada {
     comentarios: modoComentarios,
     seoTitulo: e.seoTitulo ?? '', seoDescripcion: e.seoDescripcion ?? '',
     noindex: e.noindex === true,
+    canonical: typeof e.canonical === 'string' && /^https?:\/\//.test(e.canonical.trim()) ? e.canonical.trim() : '',
+    imagenCompartir: optimizada(e.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80'),
+    imagenCompartirAlt: e.imagenCompartirAlt ?? '',
     cuerpoHtml,
   };
 }
@@ -170,6 +185,9 @@ function normalizarPagina(p: any, cuerpoHtml: string): Pagina {
     seoTitulo: p.seoTitulo ?? '',
     seoDescripcion: p.seoDescripcion ?? '',
     noindex: p.noindex === true,
+    canonical: typeof p.canonical === 'string' && /^https?:\/\//.test(p.canonical.trim()) ? p.canonical.trim() : '',
+    imagenCompartir: optimizada(p.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80'),
+    imagenCompartirAlt: p.imagenCompartirAlt ?? '',
     faqs: (p.faqs ?? []).filter((f: any) => f?.pregunta && f?.respuesta),
     cuerpoHtml,
   };
@@ -265,10 +283,14 @@ async function desdeSanity(): Promise<Contenido> {
       ...datos.blog,
       ...r.blogAjustes,
       entradas: r.entradas.map(({ cuerpo, ...e }: any) => normalizar(e, aHtml(cuerpo))),
+      comentariosLista: (r.comentariosLista ?? []).filter((m: any) => m?.entradaId && m?.autor && m?.texto),
     },
     secciones: (r.secciones ?? []).map((x: any) => ({ orden: x.orden ?? 1, lugar: x.lugar ?? 'antes-contacto', titulo: x.titulo ?? '', html: aHtml(x.contenido) })),
     paginas: (r.paginas ?? []).map(({ cuerpo, ...p }: any) => normalizarPagina(p, aHtml(cuerpo))),
     enlaces: normalizarEnlaces(r.enlaces),
+    redirecciones: (r.redirecciones ?? [])
+      .filter((x: any) => typeof x?.origen === 'string' && typeof x?.destino === 'string' && /^\/[^\s]*$/.test(x.origen.trim()) && /^(\/|https:\/\/)[^\s]*$/.test(x.destino.trim()))
+      .map((x: any): Redireccion => ({ origen: x.origen.trim(), destino: x.destino.trim(), codigo: x.codigo === 302 ? 302 : 301 })),
   } as Contenido;
 }
 
@@ -277,11 +299,12 @@ function desdeArchivo(): Contenido {
   return {
     ...datos,
     resenas: normalizarResenas(datos.resenas),
-    blog: { ...datos.blog, entradas: datos.blog.entradas.map(({ cuerpo, ...e }) => normalizar(e, parrafosAHtml(cuerpo))) },
+    blog: { ...datos.blog, entradas: datos.blog.entradas.map(({ cuerpo, ...e }) => normalizar(e, parrafosAHtml(cuerpo))), comentariosLista: [] },
     catalogo: { ...datos.catalogo, productos: datos.catalogo.productos.map(({ descripcion, ...p }) => normalizarProducto(p, parrafosAHtml(descripcion))) },
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
+    redirecciones: [],
   };
 }
 

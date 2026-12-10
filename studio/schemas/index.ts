@@ -21,6 +21,26 @@ const altImagen = (extra: Record<string, unknown> = {}) =>
     ...extra,
   });
 
+const camposSeoExtra = () => [
+  defineField({
+    name: 'canonical',
+    title: 'Canonical manual (opcional)',
+    type: 'url',
+    group: 'seo',
+    description: 'Déjalo vacío para usar la URL de esta página. Úsalo solo si republicas un contenido externo.',
+    validation: (r) => r.uri({ scheme: ['https'] }),
+  }),
+  defineField({
+    name: 'imagenCompartir',
+    title: 'Imagen para redes sociales (OG / X, opcional)',
+    type: 'image',
+    group: 'seo',
+    description: 'Opcional (1200 × 630 px). Si la dejas vacía, se usa la imagen principal.',
+    options: { hotspot: true, accept: FORMATOS_IMAGEN },
+    fields: [altImagen()],
+  }),
+];
+
 // Bloques que se pueden colocar dentro de un texto largo
 const bloqueImagen = defineType({
   name: 'bloqueImagen', title: 'Imagen', type: 'object',
@@ -78,8 +98,107 @@ const bloqueHtml = defineType({
   preview: { select: { codigo: 'codigo' }, prepare: ({ codigo }) => ({ title: 'Código HTML', subtitle: (codigo ?? '').slice(0, 60) }) },
 });
 
+const bloqueRecuadro = defineType({
+  name: 'bloqueRecuadro', title: 'Recuadro destacado', type: 'object',
+  fields: [
+    defineField({
+      name: 'tipo', title: 'Estilo del recuadro', type: 'string', initialValue: 'nota',
+      options: {
+        list: [
+          { title: 'Nota informativa', value: 'nota' },
+          { title: 'Consejo práctico', value: 'consejo' },
+          { title: 'Aviso importante', value: 'aviso' },
+        ],
+        layout: 'radio',
+      },
+    }),
+    texto('titulo', 'Título breve (opcional)'),
+    parrafo('texto', 'Texto del recuadro', { validation: (r) => r.required() }),
+  ],
+  preview: {
+    select: { title: 'titulo', subtitle: 'texto', tipo: 'tipo' },
+    prepare: ({ title, subtitle, tipo }) => ({
+      title: title || `Recuadro (${tipo ?? 'nota'})`,
+      subtitle: (subtitle ?? '').slice(0, 60),
+    }),
+  },
+});
+
+const bloqueBoton = defineType({
+  name: 'bloqueBoton', title: 'Botón de llamada a la acción', type: 'object',
+  fields: [
+    texto('etiqueta', 'Texto del botón', { validation: (r) => r.required() }),
+    texto('url', 'Enlace de destino', {
+      description: 'Puede ser interno (/contacto, #contacto) o externo (https://..., mailto:..., tel:...).',
+      validation: (r) => r.required().custom((v) => (!v || /^(https?:\/\/|\/|#|mailto:|tel:)/.test(v) ? true : 'Empieza por /, #, https://, mailto: o tel:')),
+    }),
+    defineField({
+      name: 'estilo', title: 'Aspecto', type: 'string', initialValue: 'principal',
+      options: {
+        list: [
+          { title: 'Botón principal (relleno)', value: 'principal' },
+          { title: 'Botón secundario (borde)', value: 'secundario' },
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'alineacion', title: 'Alineación', type: 'string', initialValue: 'izquierda',
+      options: {
+        list: [
+          { title: 'Izquierda', value: 'izquierda' },
+          { title: 'Centrado', value: 'centro' },
+        ],
+        layout: 'radio',
+      },
+    }),
+  ],
+  preview: {
+    select: { title: 'etiqueta', subtitle: 'url' },
+    prepare: ({ title, subtitle }) => ({ title: `Botón: ${title || 'Sin texto'}`, subtitle }),
+  },
+});
+
 const textoLibre = (name: string, title: string, extra: Record<string, unknown> = {}) =>
-  defineField({ name, title, type: 'array', of: [{ type: 'block' }, { type: 'bloqueImagen' }, { type: 'bloqueGaleria' }, { type: 'bloqueHtml' }], ...extra });
+  defineField({
+    name,
+    title,
+    type: 'array',
+    of: [
+      {
+        type: 'block',
+        styles: [
+          { title: 'Párrafo normal', value: 'normal' },
+          { title: 'Título de sección (H2)', value: 'h2' },
+          { title: 'Subtítulo (H3)', value: 'h3' },
+          { title: 'Subtítulo menor (H4)', value: 'h4' },
+          { title: 'Encabezado (H5)', value: 'h5' },
+          { title: 'Cita destacada', value: 'blockquote' },
+          { title: 'Párrafo centrado', value: 'normal-centro' },
+          { title: 'Párrafo a la derecha', value: 'normal-derecha' },
+          { title: 'Título H2 centrado', value: 'h2-centro' },
+        ],
+        marks: {
+          decorators: [
+            { title: 'Negrita', value: 'strong' },
+            { title: 'Cursiva', value: 'em' },
+            { title: 'Subrayado', value: 'underline' },
+            { title: 'Tachado', value: 'strike-through' },
+            { title: 'Código / Monoespaciada', value: 'code' },
+            { title: 'Resaltado', value: 'resaltado' },
+            { title: 'Letra editorial (Serif)', value: 'serif' },
+            { title: 'Letra pequeña / Nota', value: 'pequeno' },
+          ],
+        },
+      },
+      { type: 'bloqueImagen' },
+      { type: 'bloqueGaleria' },
+      { type: 'bloqueRecuadro' },
+      { type: 'bloqueBoton' },
+      { type: 'bloqueHtml' },
+    ],
+    ...extra,
+  });
 
 const negocio = defineType({
   name: 'negocio', title: 'Datos del negocio', type: 'document',
@@ -342,6 +461,9 @@ const buscadores = defineType({
     interruptor('publicarLlmsTxt', 'Publicar resumen para asistentes de IA (/llms.txt)', true, {
       description: 'Genera automáticamente /llms.txt con la información de tu negocio, servicios, preguntas frecuentes y artículos para que asistentes de IA (ChatGPT, Claude, Perplexity…) entiendan mejor tu web.',
     }),
+    interruptor('publicarSitemap', 'Publicar mapa del sitio para buscadores (/sitemap-index.xml)', true, {
+      description: 'Genera automáticamente /sitemap-index.xml y /sitemap-0.xml al compilar la web (`npm run build` o Netlify) con todas las páginas públicas, su prioridad y fecha de actualización (`lastmod`), excluyendo páginas ocultas (noindex). Es la URL que se envía en Google Search Console.',
+    }),
     texto('searchConsole', 'Código de Google Search Console', {
       description: 'Solo el código de verificación (el valor de "content" de la etiqueta meta). Déjalo vacío si no lo usas.',
       validation: (r) => r.regex(/^[\w-]{20,100}$/, { name: 'código' }).warning('Pega solo el código, sin la etiqueta completa'),
@@ -387,13 +509,32 @@ const blogAjustes = defineType({
     texto('titulo', 'Título'),
     parrafo('introduccion', 'Introducción'),
     interruptor('comentarios', 'Activar comentarios en las entradas', false, {
-      description: 'Activa o desactiva la caja de comentarios por defecto en todas las entradas. También puedes cambiarlo entrada por entrada.',
-    }),
-    texto('cusdisId', 'ID de Cusdis (para recibir y moderar comentarios)', {
-      description: 'Opcional. Crea una cuenta gratuita en cusdis.com, registra tu web y pega aquí el código App ID (data-app-id). Los comentarios quedan pendientes hasta que los apruebes.',
+      description: 'Los comentarios enviados desde la web llegan a «2. Blog → Comentarios» sin publicar hasta que marques «Publicar este comentario». También puedes activarlo o desactivarlo entrada por entrada.',
     }),
   ],
   preview: { prepare: () => ({ title: 'Blog: ajustes y comentarios' }) },
+});
+
+const comentario = defineType({
+  name: 'comentario', title: 'Comentario del blog', type: 'document',
+  fields: [
+    defineField({ name: 'entrada', title: 'Entrada del blog', type: 'reference', to: [{ type: 'entrada' }], validation: (r) => r.required() }),
+    texto('autor', 'Nombre o alias', { validation: (r) => r.required().max(80) }),
+    texto('email', 'Email (opcional, nunca se muestra en la web)'),
+    parrafo('texto', 'Comentario', { validation: (r) => r.required().min(3).max(2000) }),
+    interruptor('aprobado', 'Publicar este comentario en la web', false, {
+      description: 'Mientras esté apagado, el comentario queda guardado en el panel pero no sale en la web pública.',
+    }),
+    defineField({ name: 'fecha', title: 'Fecha', type: 'datetime', initialValue: () => new Date().toISOString() }),
+  ],
+  orderings: [{ title: 'Más recientes primero', name: 'fechaDesc', by: [{ field: 'fecha', direction: 'desc' }] }],
+  preview: {
+    select: { title: 'autor', aprobado: 'aprobado', entrada: 'entrada.titulo' },
+    prepare: ({ title, aprobado, entrada }) => ({
+      title: title || 'Sin nombre',
+      subtitle: `${aprobado ? 'Publicado' : 'Pendiente de moderación'} · ${entrada || 'Sin entrada'}`,
+    }),
+  },
 });
 
 const servicio = defineType({
@@ -516,6 +657,7 @@ const entrada = defineType({
       group: 'seo',
       description: 'Actívalo si es una prueba de clase y no quieres que aparezca en buscadores ni en /llms.txt.',
     }),
+    ...camposSeoExtra(),
   ],
   orderings: [{ title: 'Más recientes', name: 'fecha', by: [{ field: 'fecha', direction: 'desc' }] }],
   preview: { select: { title: 'titulo', subtitle: 'fecha', media: 'imagen' } },
@@ -673,6 +815,7 @@ const pagina = defineType({
       group: 'seo',
       description: 'Útil para pruebas de clase o landings temporales de anuncios.',
     }),
+    ...camposSeoExtra(),
   ],
   orderings: [{ title: 'Orden', name: 'orden', by: [{ field: 'orden', direction: 'asc' }] }],
   preview: {
@@ -730,4 +873,48 @@ const enlaces = defineType({
   preview: { prepare: () => ({ title: 'Página /enlaces (Link in bio)' }) },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
+const redireccion = defineType({
+  name: 'redireccion',
+  title: 'Redirección 301',
+  type: 'document',
+  fields: [
+    texto('origen', 'Ruta antigua (empieza por /)', {
+      description: 'Por ejemplo: /blog/articulo-viejo',
+      validation: (r) => r.required().custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return /^\/[^\s]*$/.test(s) ? true : 'Debe empezar por / y no tener espacios';
+      }),
+    }),
+    texto('destino', 'Ruta nueva o URL destino', {
+      description: 'Por ejemplo: /blog/articulo-nuevo o https://ejemplo.com/algo',
+      validation: (r) => r.required().custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return /^(\/|https:\/\/)[^\s]*$/.test(s) ? true : 'Debe empezar por / o https:// y no tener espacios';
+      }),
+    }),
+    defineField({
+      name: 'codigo',
+      title: 'Tipo de redirección',
+      type: 'number',
+      initialValue: 301,
+      options: {
+        list: [
+          { title: '301 · Permanente (recomendada al cambiar una URL)', value: 301 },
+          { title: '302 · Temporal', value: 302 },
+        ],
+        layout: 'radio',
+      },
+    }),
+    interruptor('activa', 'Activa', true),
+    texto('nota', 'Nota (opcional)', { description: 'Para recordar por qué se creó esta redirección.' }),
+  ],
+  preview: {
+    select: { origen: 'origen', destino: 'destino', codigo: 'codigo', activa: 'activa' },
+    prepare: ({ origen, destino, codigo, activa }) => ({
+      title: `${origen || '?'} → ${destino || '?'}`,
+      subtitle: `${activa === false ? 'Desactivada · ' : ''}${codigo || 301}`,
+    }),
+  },
+});
+
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];

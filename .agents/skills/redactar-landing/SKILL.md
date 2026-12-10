@@ -52,7 +52,7 @@ Pregunta o detecta si está activo el **MCP de Sanity** (configurable opcionalme
   - `mostrar`, `titulo`, `bio` (1–2 frases), `imagen` + `alt`, `botones` (`etiqueta`, `url` empezando por `/` o `https://`, `destacado`), `mostrarWhatsapp`, `mostrarUltimasEntradas`, `mostrarRedes`, `noindex`.
 
 ### 2. `2. Blog` *(si aplica al proyecto)*
-- **Blog: ajustes y comentarios** *(singleton `blogAjustes`)*: `mostrar`, `titulo`, `introduccion`, `comentarios`, `cusdisId`.
+- **Blog: ajustes y comentarios** *(singleton `blogAjustes`)*: `mostrar`, `titulo`, `introduccion`, `comentarios`.
 - **Entradas del blog** *(colección `entrada`, rutas `/blog/[slug]`, `/blog/categoria/...`, `/blog/etiqueta/...`, `/rss.xml`)*:
   - Pestaña **1. Artículo**: `titulo`, `slug`, `fecha`, `resumen` (1–2 frases), **`respuestaDirecta`** (40–60 palabras, máx. 320 caracteres, destacada al inicio para lectura rápida e IA), `imagen` + `alt`, `cuerpo` y `faqs`.
   - Pestaña **2. Categoría, etiquetas y fotos**: `categoria`, `etiquetas`, `galeria` (cada foto con `alt`), `autor`, `autorRol` (cargo o especialidad), `actualizada`, `comentarios`.
@@ -75,7 +75,8 @@ Pregunta o detecta si está activo el **MCP de Sanity** (configurable opcionalme
 ## Qué se resuelve en Sanity Studio vs. código (`AGENTS.md`)
 
 - **Todo lo anterior se hace en Sanity Studio sin programar.**
-- **Requiere editar Astro (`web/src/`) o el esquema (`studio/schemas/index.ts`)** —siguiendo `AGENTS.md`— si el alumno pide: cambiar el orden de las secciones fijas en portada (`web/src/pages/index.astro`), crear un 4.º tema/estilo CSS (`web/src/styles/`), añadir campos nuevos al formulario o al panel (`studio/schemas/index.ts` → `web/src/data/negocio.json` → `web/src/lib/contenido.ts` → componente `.astro`), o modificar el HTML fijo de los componentes. En ese caso, indícalo claramente en lugar de fingir que existe un campo en Sanity.
+- **Prohibido meter textos de negocio ni módulos fijos en `.astro`:** si el alumno pide añadir o cambiar textos, secciones o páginas, resuélvelo primero en Sanity (`seccion` para bloques extra en portada, `pagina` `/[slug]` para landings).
+- **Solo si pide un campo o módulo genuinamente nuevo que no existe en Sanity** —siguiendo obligatoriamente la Regla de Oro de `AGENTS.md`— se toca código en este orden exacto: `studio/schemas/index.ts` → `web/src/data/negocio.json` → `web/src/lib/contenido.ts` → componente `.astro`, terminando con `npm run verificar-sanity`, `npm run build`, `npm --prefix studio run build -- --yes` y **`npm run publicar-panel`**. Nunca metas un texto o bloque en Astro sin conectarlo a Sanity.
 
 ## Reglas anti-invención y filtro anti-AI-slop
 

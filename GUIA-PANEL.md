@@ -20,12 +20,12 @@ El menú de la izquierda está organizado en **cuatro grupos** para que encuentr
    - **Páginas y landings de campaña:** subpáginas independientes (`/{direccion-web}`) para separar apartados (como *Quiénes somos*) o crear landings específicas para anuncios y redes, eligiendo si salen o no en el menú superior.
    - **Página /enlaces (Link in bio):** página móvil con tus botones clave, WhatsApp, últimos artículos del blog y redes para poner en tu biografía de Instagram, TikTok o LinkedIn.
 2. **2. Blog**
-   - **Blog: ajustes y comentarios:** activar el blog, título, introducción y activar o desactivar los **comentarios** (con tu ID de Cusdis).
+   - **Blog: ajustes y comentarios:** activar el blog, título, introducción y activar o desactivar los **comentarios** (guardados y moderados directamente en Sanity).
    - **Entradas del blog:** artículos organizados en tres pestañas (*1. Artículo*, *2. Categoría, etiquetas y fotos* y *3. Google e IA*).
 3. **3. Catálogo y tienda**
    - **Catálogo: ajustes**, **Categorías del catálogo** y **Productos**.
 4. **4. Contacto, buscadores y legal**
-   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel) y **Datos legales**.
+   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel), **Redirecciones 301** (para redirigir URLs antiguas sin perder tráfico) y **Datos legales**.
 
 ## Cambiar un texto
 
@@ -83,7 +83,7 @@ Cada entrada está dividida en tres pestañas para trabajar con orden:
   - **Título, Dirección web y Fecha** (por defecto se rellena sola con la fecha de hoy).
   - **Resumen:** una o dos frases para el listado del blog y descripción por defecto.
   - **En resumen / Respuesta directa (opcional):** responde en 40–60 palabras a la duda principal del artículo. Aparece destacada al principio de la entrada y ayuda a que los buscadores y asistentes de IA citen tu contenido.
-  - **Imagen principal, Texto del artículo y Preguntas frecuentes de esta entrada:** escribe solo preguntas con respuestas cortas y directas que de verdad se respondan en la entrada.
+  - **Imagen principal, Texto del artículo y Preguntas frecuentes de esta entrada:** escribe solo preguntas con respuestas cortas y directas que de verdad se respondan en la entrada. En el editor de texto largo (tanto en entradas como en páginas y secciones extra) tienes **Párrafo normal**, encabezados **H2–H5**, **Cita destacada**, alineación (centrado/derecha), estilos en línea (**Resaltado**, **Letra editorial Serif**, **Letra pequeña / Nota**, **Código**) y bloques listos con **+** (**Imagen**, **Galería**, **Recuadro destacado**, **Botón de llamada a la acción** y **Código HTML**).
 - **2. Categoría, etiquetas y fotos:**
   - **Categoría:** clasificación principal del artículo (por ejemplo, *Terrazas* o *Mantenimiento*). Cada categoría genera sola su página en `/blog/categoria/…`.
   - **Etiquetas:** palabras clave transversales. Cada etiqueta tiene su propia página en `/blog/etiqueta/…`.
@@ -93,19 +93,21 @@ Cada entrada está dividida en tres pestañas para trabajar con orden:
 - **3. Google e IA:**
   - **Título y descripción en Google (opcionales):** máximo 70 y 160 caracteres.
   - **Ocultar esta entrada de Google y asistentes de IA:** actívalo si es una entrada de prueba en clase que no quieres indexar ni incluir en `/llms.txt`.
+  - **Canonical manual (opcional):** déjalo vacío para usar la URL propia de la entrada o página; rellénalo solo si republicas un contenido externo.
+  - **Imagen para redes sociales (OG / X, opcional):** imagen horizontal (1200 × 630 px) distinta de la portada del artículo para WhatsApp, LinkedIn y X. Si se deja vacía, se usa la imagen principal.
 
 La web añade sola los datos estructurados (artículo, migas de pan con categoría y preguntas frecuentes), los botones ligeros para compartir cada entrada (WhatsApp, LinkedIn, X y copiar enlace, sin cookies), el feed `/rss.xml` (para lectores como Feedly o automatizar envíos en Brevo) y actualiza `/llms.txt`: no tienes que hacer nada más.
 
-## Comentarios en el blog (con Cusdis)
+## Comentarios en el blog (directamente en Sanity, sin cookies de terceros)
 
 Puedes activar o desactivar los comentarios tanto en todo el blog (**2. Blog → Blog: ajustes y comentarios**) como en una entrada concreta (pestaña **2. Categoría, etiquetas y fotos → Comentarios en esta entrada**).
 
-Para recibir y moderar comentarios reales sin necesidad de programar:
+Para recibir y moderar comentarios en tu propio panel sin contratar ningún servicio externo:
 
-1. Crea una cuenta gratuita en <https://cusdis.com> y añade tu web.
-2. En el panel de Cusdis pulsa **Embed code** y copia solo el valor de `data-app-id` (un código con letras, números y guiones).
-3. Pégalo en **Blog: ajustes y comentarios → ID de Cusdis**, activa **Activar comentarios en las entradas** y pulsa **Publish**.
-4. Cuando alguien deje un comentario, quedará pendiente de moderación en Cusdis hasta que lo apruebes.
+1. En **Sanity** (**Manage → API → Tokens**), crea un token con permiso **Editor** y cópialo.
+2. En **Netlify** (*Project configuration → Environment variables*), añade **`SANITY_WRITE_TOKEN`** con ese token *(márcalo como secreto; nunca lo subas a GitHub)* junto a tu `SANITY_PROJECT_ID` y relanza un despliegue.
+3. Activa **Activar comentarios en las entradas** en **Blog: ajustes y comentarios** y pulsa **Publish**.
+4. Cuando alguien envíe un comentario desde la web, entrará en **2. Blog → Comentarios por moderar** con **Publicar este comentario** desactivado; cuando lo revises, activa el interruptor, pulsa **Publish** y recompila la web para que salga publicado.
 
 ## Catálogo de productos
 
@@ -185,7 +187,11 @@ En **Google y buscadores** puedes subir una **Imagen al compartir la web**: es l
 
 ## Google Analytics, Google Tag Manager, píxel de Meta y Search Console
 
-En **Google, IA y buscadores** hay cuatro campos opcionales. Pega solo el código, no el script completo:
+En **Google, IA y buscadores** puedes activar el **mapa del sitio (`/sitemap-index.xml`)** y el **resumen para asistentes de IA (`/llms.txt`)**, y tienes cuatro campos opcionales de verificación y analítica. Pega solo el código, no el script completo:
+
+- **Publicar mapa del sitio para buscadores (`/sitemap-index.xml`):** activado por defecto. Se genera en `web/src/modulos/sitemap.mjs` al compilar (`npm run build` o en Netlify —no en `npm run dev`—) con todas las páginas públicas, su `lastmod` real desde `_updatedAt` de Sanity, `changefreq` y `priority`, excluyendo páginas ocultas (`noindex`) y páginas de utilidad (`/gracias`, `/404`, `/condiciones`). Para verlo en local, ejecuta `npm run build` y luego `npm run preview` y abre `/sitemap-index.xml` y `/sitemap-0.xml`.
+- **Redirecciones 301 (`4. Contacto, buscadores y legal → Redirecciones 301`):** si cambias el `slug` de una entrada o página ya publicada, crea aquí una regla (`/ruta-antigua` → `/ruta-nueva`, `301` o `302`). Al compilar en Netlify, `web/scripts/redirecciones.mjs` genera automáticamente `dist/_redirects`.
+- **Publicar resumen para asistentes de IA (`/llms.txt`):** activado por defecto. Genera `/llms.txt` con los datos del negocio, servicios, FAQs y artículos.
 
 - **Código de Google Search Console:** el valor de `content` de la etiqueta meta de verificación.
 - **ID de Google Analytics 4:** empieza por `G-`.
