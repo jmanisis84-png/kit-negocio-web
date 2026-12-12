@@ -2,19 +2,18 @@
 import { getContenido, catalogoVisible, paginasMenu } from '../lib/contenido';
 const c = await getContenido();
 const menuPaginas = paginasMenu(c);
+const inicio = Astro.url.pathname === '/';
 ---
 <header>
   <div class="contenedor">
     <a class="marca" href="/">{c.negocio.nombre}</a>
     <nav aria-label="Principal">
+      <a href="/" data-en="Home">Inicio</a>
       <a href="/#portfolio">Portfolio</a>
-      <a href="/#servicios">Servicios</a>
-      <a href="/#laboratorio">Laboratorio</a>
-      {catalogoVisible(c) && <a href="/catalogo">{c.catalogo.titulo}</a>}
-      {c.sobre.mostrar && <a href="/#sobre">Quiénes somos</a>}
-      {menuPaginas.map((p) => <a href={`/${p.slug}`}>{p.textoMenu || p.titulo}</a>)}
-      {c.blog.mostrar && <a href="/blog">Blog</a>}
-      <a href="/#contacto">Contacto</a>
+      {c.servicios.length > 0 && <a href="/#servicios" data-en="Services">Servicios</a>}
+      {!inicio && <>{catalogoVisible(c) && <a href="/catalogo">{c.catalogo.titulo}</a>}{menuPaginas.map(p => <a href={`/${p.slug}`}>{p.textoMenu || p.titulo}</a>)}{c.blog.mostrar && <a href="/blog">Blog</a>}</>}
+      <a class="wajeto-cta-nav" href="/#contacto" data-en="Tell me your idea">Cuéntame tu idea</a>
+      {inicio && <button id="wajeto-lang" type="button" aria-label="English">EN</button>}
     </nav>
   </div>
 </header>

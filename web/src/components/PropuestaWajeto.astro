@@ -1,0 +1,62 @@
+---
+import { getContenido } from '../lib/contenido';
+const { negocio } = await getContenido();
+---
+<section id="contacto" class="propuesta-wajeto" aria-labelledby="titulo-propuesta">
+  <div class="contenedor">
+    <h2 id="titulo-propuesta" data-en="Tell me your idea">Cuéntame tu idea</h2>
+    <p data-en={`Send your idea, drawing or collaboration proposal to ${negocio.nombre}, with no commitment.`}>Envía a {negocio.nombre} tu idea, dibujo o propuesta de colaboración, sin compromiso.</p>
+    <form name="propuesta-wajeto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="campo-trampa" enctype="multipart/form-data">
+      <input type="hidden" name="form-name" value="propuesta-wajeto" />
+      <p class="oculto"><label>No rellenar <input name="campo-trampa" tabindex="-1" /></label></p>
+      <label><span data-en="Name (optional)">Nombre (opcional)</span><input name="nombre" autocomplete="name" /></label>
+      <label><span data-en="Email (optional, if you want a reply)">Correo (opcional, si quieres respuesta)</span><input type="email" name="email" autocomplete="email" /></label>
+      <label><span data-en="Your idea">Tu idea</span><textarea name="mensaje" rows="5" required></textarea></label>
+      <label><span data-en="Reference image (optional, max. 5 MB)">Imagen de referencia (opcional, máx. 5 MB)</span><input type="file" name="referencia" accept="image/jpeg,image/png,image/webp" /></label>
+      <label><span data-en="Budget (optional)">Presupuesto (opcional)</span><input name="presupuesto" /></label>
+      <label><span data-en="Deadline (optional)">Plazo (opcional)</span><input name="plazo" /></label>
+      <label class="check"><input type="checkbox" name="privacidad" required /><span><span data-en="I have read the">He leído la</span> <a href="/privacidad" data-en="privacy policy">política de privacidad</a>.</span></label>
+      <button class="boton" type="submit" data-en="Send proposal">Enviar propuesta</button>
+      <p role="alert" hidden>
+        <span data-en="We could not confirm delivery. Try again or email us.">No hemos podido confirmar el envío. Vuelve a intentarlo o escríbenos por correo.</span>
+        {negocio.email && <a href={`mailto:${negocio.email}`}>{negocio.email}</a>}
+      </p>
+    </form>
+  </div>
+</section>
+<script>
+  const f = document.querySelector<HTMLFormElement>('form[name="propuesta-wajeto"]');
+  const input = f?.querySelector<HTMLInputElement>('input[type="file"]');
+  input?.addEventListener('change', () => {
+    const file = input.files?.[0];
+    let error = '';
+    if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      error = 'Elige una imagen JPG, PNG o WebP / Choose a JPG, PNG or WebP image';
+    } else if (file && file.size > 5 * 1024 * 1024) {
+      error = 'La imagen supera los 5 MB / Image exceeds 5 MB';
+    }
+    input.setCustomValidity(error);
+  });
+  // Si el servidor falla, conserva el texto y el adjunto para poder reintentar.
+  f?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = f.querySelector('button')!;
+    const error = f.querySelector<HTMLElement>('[role="alert"]')!;
+    if (button.disabled) return;
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const response = await fetch(f.action, { method: 'POST', body: new FormData(f) });
+      if (!response.ok) throw new Error(String(response.status));
+      location.assign(f.action);
+    } catch {
+      error.hidden = false;
+      button.disabled = false;
+    }
+  });
+</script>
+<style>
+  .propuesta-wajeto {background:#f7f4e3;color:#112c23;}
+  .propuesta-wajeto form {max-width:42rem;}
+  .propuesta-wajeto .boton {background:#112c23;color:#f7f4e3;}
+</style>

@@ -2,19 +2,30 @@
 import { getContenido } from '../lib/contenido';
 const c = await getContenido();
 const servicios = [...c.servicios].sort((a, b) => a.orden - b.orden);
+// El orden de los servicios se puede cambiar desde Sanity.
+const ingles = new Map([
+  ['Diseño de personajes', ['Character design', 'I create original characters and creatures with distinctive silhouettes, expressions and personalities.']],
+  ['Ilustración por encargo', ['Commissioned illustration', 'I turn your ideas into original illustrations for personal and creative projects.']],
+  ['Transformación visual con IA', ['AI-assisted visual transformation', 'I explore volume, materials and 3D or photorealistic finishes while preserving the features and expression of the original drawing.']],
+  ['Imagen publicitaria', ['Advertising imagery', 'Creative visuals for brands and campaigns.']],
+  ['Animación', ['Animation', 'Character-based visual sequences and motion concepts.']],
+  ['Restauración de imágenes', ['Image restoration', 'Careful visual restoration and enhancement.']],
+]);
 ---
 {servicios.length > 0 && (
   <section id="servicios">
     <div class="contenedor">
-      <h2>Servicios</h2>
+      <h2 data-en="Services">Servicios</h2>
       <div class="tarjetas">
-        {servicios.map((s) => (
-          <article class="tarjeta">
-            <h3>{s.nombre}</h3>
-            <p>{s.descripcion}</p>
-            {s.precio && <p class="precio">{s.precio}</p>}
-          </article>
-        ))}
+        {servicios.map((s) => {
+          const traduccion = ingles.get(s.nombre);
+          return (
+            <article class="tarjeta">
+              <h3 data-en={traduccion?.[0]}>{s.nombre}</h3>
+              <p data-en={traduccion?.[1]}>{s.descripcion}</p>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>

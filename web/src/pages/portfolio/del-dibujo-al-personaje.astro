@@ -3,12 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { delDibujoAlPersonaje as serie } from '../../data/del-dibujo-al-personaje';
 import '../../styles/wajeto.css';
 
+import { getContenido } from '../../lib/contenido';
+const { negocio } = await getContenido();
 const enNetlify = process.env.NETLIFY === 'true';
 const imagen = (archivo: string) => `/portfolio/${archivo}`;
 const miniatura = (url: string, ancho: number) =>
   `/.netlify/images?url=${encodeURIComponent(url)}&w=${ancho}`;
 ---
-<BaseLayout titulo={serie.titulo} descripcion={serie.descripcion} clasePagina="wajeto">
+<BaseLayout titulo={`${serie.titulo} | ${negocio.nombre}`} descripcion={serie.descripcion} clasePagina="wajeto">
   <section class="serie" aria-labelledby="titulo-serie">
     <div class="contenedor">
       <a href="/#dibujo-al-personaje">Volver al portfolio</a>

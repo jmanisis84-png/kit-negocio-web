@@ -1,0 +1,29 @@
+.wajeto {background:var(--papel);}
+.wajeto > header {position:sticky;top:0;z-index:9;background:#112c23;color:#f7f4e3;border-bottom:1px solid #52645c;}
+.wajeto > header .contenedor {max-width:none;padding:.6rem clamp(.8rem,3vw,2rem);gap:.65rem;}
+.wajeto > header .marca {color:#ff4545;}
+.wajeto > header nav {gap:.6rem;align-items:center;}
+.wajeto > header nav a {color:#f7f4e3;text-transform:none;font-size:.86rem;}
+.wajeto > header nav .wajeto-cta-nav {color:#deed83;}
+.wajeto #wajeto-lang {background:transparent;color:#f7f4e3;border:1px solid #879b7e;padding:.25rem .4rem;font:inherit;}
+.wajeto .portada-wajeto {background-image:none;padding-block:2.5rem;}
+.wajeto .portada-wajeto-figura {padding:0;margin:0;transform:none;box-shadow:none;background:transparent;color:#f7f4e3;}
+.wajeto .portada-wajeto-figura img {max-height:80dvh;width:100%;object-fit:contain;}
+.wajeto .portada-wajeto-epigrafe {background:transparent;color:#deed83;padding:0;}
+.wajeto .wajeto-titular {font-weight:750;font-size:clamp(1.35rem,3vw,2.2rem);line-height:1.15;}
+.wajeto .portada-wajeto-lema {font-size:clamp(1rem,1.8vw,1.4rem);}
+.wajeto #portfolio {border:0;}
+.wajeto #servicios .tarjeta {background:transparent;border:0;border-bottom:1px solid #879b7e;padding:.8rem 0;box-shadow:none;}
+.wajeto #servicios .tarjetas {grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem 2rem;}
+html:has(.wajeto) {scroll-padding-top:6rem;}
+/* The original reveal script must not leave the long portfolio hidden. */
+html.anim .wajeto #portfolio {opacity:1!important;transform:none!important;visibility:visible!important;}
+@media (max-width:48rem){.wajeto .portada-wajeto-interior{padding-inline:0;gap:1.5rem}.wajeto .portada-wajeto-texto{padding-inline:1rem}.wajeto .portada-wajeto-figura img{max-height:none}.wajeto .portada-wajeto-figura figcaption{padding-inline:1rem}.wajeto > header nav a{font-size:.78rem}}
+.wajeto #portfolio .portfolio-indice {background:transparent!important;color:#deed83;}
+.wajeto #sobre {background:#f7f4e3;color:#112c23;}
+
+@media (max-width: 24rem) {
+  .wajeto > header .contenedor {position:relative;}
+  .wajeto > header nav {width:100%;justify-content:space-between;gap:.25rem;}
+  .wajeto #wajeto-lang {position:absolute;top:.35rem;right:.8rem;}
+}

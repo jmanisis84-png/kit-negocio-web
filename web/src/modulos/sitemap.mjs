@@ -2,7 +2,7 @@
 // Usa @astrojs/sitemap al compilar (`npm run build` / Netlify). En `npm run dev` no se genera:
 // para verlo en local ejecuta `npm run build` y luego `npm run preview`.
 import { readFileSync } from 'node:fs';
-import { createClient } from '@sanity/client';
+import { consultarSitemap } from '../lib/contenido.ts';
 import sitemap from '@astrojs/sitemap';
 
 const RUTAS_EXCLUIDAS = /\/(gracias|newsletter-gracias|newsletter-error|404|condiciones)\/?$/;
@@ -44,25 +44,7 @@ async function obtenerEstadoSitemap() {
   const projectId = process.env.SANITY_PROJECT_ID;
   if (projectId) {
     try {
-      const client = createClient({
-        projectId,
-        dataset: process.env.SANITY_DATASET || 'production',
-        apiVersion: '2025-01-01',
-        useCdn: false,
-        token: process.env.SANITY_API_TOKEN || undefined,
-      });
-      const res = await client.fetch(`{
-        "publicarSitemap": *[_id == "buscadores"][0].publicarSitemap,
-        "enlaces": *[_id == "enlaces"][0]{noindex, _updatedAt},
-        "legal": *[_id == "legal"][0]._updatedAt,
-        "blogAjustes": *[_id == "blogAjustes"][0]._updatedAt,
-        "catalogoAjustes": *[_id == "catalogoAjustes"][0]._updatedAt,
-        "portadaBase": *[_id in ["negocio", "portada", "sobre", "resenas", "contacto"] || _type in ["servicio", "pregunta", "seccion"]]._updatedAt,
-        "entradas": *[_type == "entrada" && defined(slug.current)]{"slug": slug.current, noindex, fecha, actualizada, _updatedAt},
-        "paginas": *[_type == "pagina" && defined(slug.current)]{"slug": slug.current, noindex, _updatedAt},
-        "categorias": *[_type == "categoria" && defined(slug.current)]{"slug": slug.current, _updatedAt},
-        "productos": *[_type == "producto" && defined(slug.current) && defined(categoria->slug.current)]{"slug": slug.current, "cat": categoria->slug.current, _updatedAt}
-      }`);
+      const res = await consultarSitemap(projectId);
 
       if (typeof res?.publicarSitemap === 'boolean') {
         publicarSitemap = res.publicarSitemap;

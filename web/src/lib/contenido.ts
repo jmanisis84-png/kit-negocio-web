@@ -72,9 +72,6 @@ export const temas: Record<string, { principal: string; oscuro: string; suave: s
 
 export const estilos = ['clasico', 'moderno', 'editorial'];
 
-const projectId = import.meta.env.SANITY_PROJECT_ID;
-const dataset = import.meta.env.SANITY_DATASET ?? 'production';
-
 const consulta = `{
   "negocio": *[_id == "negocio"][0]{nombre, descripcion, tipoNegocio, telefono, email, whatsapp, zona, horario, tema, estilo, instagram, youtube, tiktok, facebook, otraRedNombre, otraRed},
   "portada": *[_id == "portada"][0]{titular, presentacion, textoBoton, "imagen": imagen.asset->url, "alt": imagen.alt},
@@ -254,7 +251,31 @@ export function slugEtiqueta(t: string): string {
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-async function desdeSanity(): Promise<Contenido> {
+// El mapa del sitio se consulta durante la carga de la configuración de Astro.
+export function consultarSitemap(projectId: string) {
+  const client = createClient({
+    projectId,
+    dataset: process.env.SANITY_DATASET || 'production',
+    apiVersion: '2025-01-01',
+    useCdn: false,
+    token: process.env.SANITY_API_TOKEN || undefined,
+  });
+  return client.fetch(`{
+    "publicarSitemap": *[_id == "buscadores"][0].publicarSitemap,
+    "enlaces": *[_id == "enlaces"][0]{noindex, _updatedAt},
+    "legal": *[_id == "legal"][0]._updatedAt,
+    "blogAjustes": *[_id == "blogAjustes"][0]._updatedAt,
+    "catalogoAjustes": *[_id == "catalogoAjustes"][0]._updatedAt,
+    "portadaBase": *[_id in ["negocio", "portada", "sobre", "resenas", "contacto"] || _type in ["servicio", "pregunta", "seccion"]]._updatedAt,
+    "entradas": *[_type == "entrada" && defined(slug.current)]{"slug": slug.current, noindex, fecha, actualizada, _updatedAt},
+    "paginas": *[_type == "pagina" && defined(slug.current)]{"slug": slug.current, noindex, _updatedAt},
+    "categorias": *[_type == "categoria" && defined(slug.current)]{"slug": slug.current, _updatedAt},
+    "productos": *[_type == "producto" && defined(slug.current) && defined(categoria->slug.current)]{"slug": slug.current, "cat": categoria->slug.current, _updatedAt}
+  }`);
+}
+
+async function desdeSanity(projectId: string): Promise<Contenido> {
+  const dataset = import.meta.env.SANITY_DATASET ?? 'production';
   const cliente = createClient({ projectId, dataset, apiVersion: '2025-01-01', useCdn: false });
   const r = await cliente.fetch(consulta);
   // Si falta un apartado en el panel, se usa el de ejemplo para que la web nunca se rompa
@@ -309,7 +330,8 @@ function desdeArchivo(): Contenido {
 }
 
 export async function getContenido(): Promise<Contenido> {
-  return projectId ? desdeSanity() : desdeArchivo();
+  const projectId = import.meta.env.SANITY_PROJECT_ID;
+  return projectId ? desdeSanity(projectId) : desdeArchivo();
 }
 
 // Entradas del blog, de la más reciente a la más antigua.

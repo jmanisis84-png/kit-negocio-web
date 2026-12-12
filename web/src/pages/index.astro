@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortadaWajeto from '../components/PortadaWajeto.astro';
 import '../styles/wajeto.css';
+import '../styles/wajeto-revision.css';
 import Portfolio from '../components/Portfolio.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
@@ -13,7 +14,7 @@ import UltimosProductos from '../components/UltimosProductos.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Reservas from '../components/Reservas.astro';
 import ConsultaWhatsapp from '../components/ConsultaWhatsapp.astro';
-import Contact from '../components/Contact.astro';
+import PropuestaWajeto from '../components/PropuestaWajeto.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 const imagen = '/portfolio/inventario/5c72e992-3e81-4562-90f7-ffb80c6ef42a-1_all_21163.webp';
 const imagenAlt = 'ZEN, androide retrofuturista en turquesa y crema';
@@ -23,15 +24,6 @@ const imagenAlt = 'ZEN, androide retrofuturista en turquesa y crema';
   <PortadaWajeto {imagen} {imagenAlt} />
   <Portfolio />
   <Services />
-  <section id="laboratorio" class="alt" aria-labelledby="titulo-laboratorio">
-    <div class="contenedor">
-      <h2 id="titulo-laboratorio">Laboratorio creativo</h2>
-      <p>Pruebas de volumen, texturas y acabados para explorar cómo cambia un personaje al pasar del dibujo a una imagen con apariencia 3D.</p>
-      <div class="acciones">
-        <a class="boton" href="#exploraciones">Ver pruebas de material</a>
-      </div>
-    </div>
-  </section>
   <Secciones lugar="despues-servicios" />
   <UltimosProductos />
   <About />
@@ -43,5 +35,23 @@ const imagenAlt = 'ZEN, androide retrofuturista en turquesa y crema';
   <Newsletter />
   <Reservas />
   <ConsultaWhatsapp />
-  <Contact />
+  <PropuestaWajeto />
 </BaseLayout>
+<script is:inline>
+  const elements = [...document.querySelectorAll('[data-en]')];
+  const original = new Map(elements.map(el=>[el,el.textContent]));
+  const lang = document.getElementById('wajeto-lang');
+  function setLanguage(en){
+    document.documentElement.lang=en?'en':'es';
+    elements.forEach(el=>el.textContent=en?el.dataset.en:original.get(el));
+    document.querySelectorAll('a[data-obra]').forEach(a => {
+      const title = en ? a.dataset.obraEn : a.dataset.obra;
+      a.setAttribute('aria-label', (en ? 'Enlarge: ' : 'Ampliar: ') + title);
+      a.querySelector('img').alt = title;
+    });
+    if(lang){lang.textContent=en?'ES':'EN';lang.setAttribute('aria-label',en?'Español':'English');}
+    try{localStorage.setItem('wajeto-lang',en?'en':'es')}catch{}
+  }
+  lang?.addEventListener('click',()=>setLanguage(document.documentElement.lang!=='en'));
+  try{if(localStorage.getItem('wajeto-lang')==='en')setLanguage(true)}catch{}
+</script>

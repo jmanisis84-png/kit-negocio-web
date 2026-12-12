@@ -1,6 +1,5 @@
 ---
 import { getContenido } from '../lib/contenido';
-
 const { portada } = await getContenido();
 const { imagen, imagenAlt } = Astro.props;
 ---
@@ -9,17 +8,18 @@ const { imagen, imagenAlt } = Astro.props;
     <div class="portada-wajeto-texto">
       <p class="portada-wajeto-epigrafe">PLASTIOUT · 2080</p>
       <h1 id="titulo-wajeto">WAJETO</h1>
-      <p class="portada-wajeto-lema">Tenemos que crear máquinas que nos permitan seguir fabricando máquinas, porque lo que no va a hacer nunca una máquina es fabricar máquinas.</p>
-      <p class="portada-wajeto-universo">Plastilina psicotropical asturleonesa</p>
-      <p class="portada-wajeto-presentacion">{portada.presentacion}</p>
+      <p class="wajeto-titular" data-en="Character design with an identity of its own">Diseño de personajes con identidad propia</p>
+      <p class="portada-wajeto-lema" data-en="We have to create machines that allow us to keep making machines, because what a machine will never do is make machines.">Tenemos que crear máquinas que nos permitan seguir fabricando máquinas, porque lo que no va a hacer nunca una máquina es fabricar máquinas.</p>
+      <p class="portada-wajeto-universo" data-en="Astur-Leonese psychotropical clay">Plastilina psicotropical asturleonesa</p>
+      <p class="portada-wajeto-presentacion" data-en="An independent creative space for character design, illustration and AI-assisted visual experiments.">{portada.presentacion}</p>
       <div class="acciones">
-        <a class="boton" href="#portfolio">Ver portfolio</a>
-        <a class="boton secundario" href="#servicios">Ver servicios</a>
+        <a class="boton" href="#portfolio" data-en="Explore portfolio">Ver portfolio</a>
+        <a class="boton secundario" href="#contacto" data-en="Tell me your idea">Cuéntame tu idea</a>
       </div>
     </div>
     <figure class="portada-wajeto-figura">
       <img src={imagen} alt={imagenAlt} width="1404" height="1536" fetchpriority="high" />
-      <figcaption>ZEN · Androide retrofuturista</figcaption>
+      <figcaption data-en="ZEN · Retrofuturistic android">ZEN · Androide retrofuturista</figcaption>
     </figure>
   </div>
 </section>
