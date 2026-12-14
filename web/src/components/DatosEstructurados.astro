@@ -23,6 +23,8 @@ const grafo: Record<string, unknown>[] = [
     name: n.nombre,
     url: urlSitio,
     inLanguage: 'es',
+    description: c.buscadores.descripcion,
+    publisher: { '@id': `${urlSitio}#negocio` },
   },
   {
     '@type': tipoNegocio,
