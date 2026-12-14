@@ -16,7 +16,7 @@ export type ComentarioItem = { entradaId: string; autor: string; texto: string; 
 export type Entrada = {
   id: string; slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
   imagen: string; alt: string; galeria: FotoGaleria[];
-  autor: string; autorRol: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
+  autor: string; autorRol: string; autorUrl: string; autorImagen: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
   comentarios: 'heredar' | 'activados' | 'desactivados';
   seoTitulo: string; seoDescripcion: string; noindex: boolean;
   canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
@@ -52,13 +52,17 @@ export type ResenasConfig = {
   mostrar: boolean; titulo: string; texto: string; urlDejarResena: string; textoBotonResena: string;
   perfiles: PerfilResenas[]; lista: ResenaItem[];
 };
-export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas'> & {
+export type LegalConfig = typeof datos.legal & {
+  avisoLegalHtml: string; privacidadHtml: string; cookiesHtml: string; condicionesHtml: string;
+};
+export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'legal'> & {
   blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[]; comentariosLista: ComentarioItem[] };
   catalogo: { mostrar: boolean; titulo: string; introduccion: string; textoBoton: string; tienda: boolean; textoBotonPago: string; categorias: Categoria[]; productos: Producto[] };
   secciones: Seccion[];
   paginas: Pagina[];
   enlaces: EnlacesConfig;
   resenas: ResenasConfig;
+  legal: LegalConfig;
   redirecciones: Redireccion[];
 };
 
@@ -88,7 +92,14 @@ const consulta = `{
   "consultaWhatsapp": *[_id == "consultaWhatsapp"][0]{mostrar, titulo, texto, textoBoton, consentimiento},
   "reservas": *[_id == "reservas"][0]{mostrar, titulo, texto, textoBoton, consentimiento, duraciones, precioPorHora, horaInicio, horaFin, dias, antelacionHoras, diasMaximos},
   "buscadores": *[_id == "buscadores"][0]{titulo, descripcion, publicarLlmsTxt, publicarSitemap, searchConsole, ga4, gtm, metaPixel, "imagenCompartir": imagenCompartir.asset->url},
-  "legal": *[_id == "legal"][0]{titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones},
+  "cookies": *[_id == "cookies"][0]{mostrar, texto, textoAceptar, textoRechazar, textoEnlace},
+  "legal": *[_id == "legal"][0]{
+    titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones,
+    avisoLegalTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    privacidadTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    cookiesTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    condicionesTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
+  },
   "catalogoAjustes": *[_id == "catalogoAjustes"][0]{mostrar, titulo, introduccion, textoBoton, tienda, textoBotonPago},
   "categorias": *[_type == "categoria" && defined(slug.current)] | order(orden asc){
     "slug": slug.current, nombre, descripcion, orden, "imagen": imagen.asset->url, "alt": imagen.alt
@@ -105,7 +116,7 @@ const consulta = `{
   "entradas": *[_type == "entrada" && defined(slug.current)] | order(fecha desc){
     _id, "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
     galeria[]{alt, pie, "url": asset->url},
-    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
+    autor, autorRol, autorUrl, "autorImagen": autorImagen.asset->url, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "secciones": *[_type == "seccion" && mostrar != false] | order(orden asc){
@@ -137,7 +148,10 @@ function normalizar(e: any, cuerpoHtml: string): Entrada {
     galeria: (e.galeria ?? [])
       .map((g: any) => ({ url: optimizada(g?.url, 'w=800&auto=format'), alt: g?.alt ?? '', pie: g?.pie ?? '' }))
       .filter((g: FotoGaleria) => Boolean(g.url)),
-    autor: e.autor ?? '', autorRol: e.autorRol ?? '', actualizada: e.actualizada ?? '',
+    autor: e.autor ?? '', autorRol: e.autorRol ?? '',
+    autorUrl: typeof e.autorUrl === 'string' && /^(\/|https:\/\/)[^\s]*$/.test(e.autorUrl.trim()) ? e.autorUrl.trim() : '',
+    autorImagen: optimizada(e.autorImagen, 'w=160&h=160&fit=crop&auto=format'),
+    actualizada: e.actualizada ?? '',
     etiquetas: (e.etiquetas ?? []).filter(Boolean),
     faqs: (e.faqs ?? []).filter((f: any) => f?.pregunta && f?.respuesta),
     comentarios: modoComentarios,
@@ -293,7 +307,15 @@ async function desdeSanity(projectId: string): Promise<Contenido> {
     consultaWhatsapp: { ...datos.consultaWhatsapp, ...r.consultaWhatsapp },
     reservas: { ...datos.reservas, ...Object.fromEntries(Object.entries(r.reservas ?? {}).filter(([, v]) => v !== null)) },
     buscadores: { ...datos.buscadores, ...r.buscadores, imagenCompartir: optimizada(r.buscadores?.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80') },
-    legal: { ...datos.legal, ...r.legal },
+    cookies: { ...datos.cookies, ...Object.fromEntries(Object.entries(r.cookies ?? {}).filter(([, v]) => v !== null && v !== '')) },
+    legal: {
+      ...datos.legal,
+      ...r.legal,
+      avisoLegalHtml: aHtml(r.legal?.avisoLegalTexto),
+      privacidadHtml: aHtml(r.legal?.privacidadTexto),
+      cookiesHtml: aHtml(r.legal?.cookiesTexto),
+      condicionesHtml: aHtml(r.legal?.condicionesTexto),
+    },
     catalogo: {
       ...datos.catalogo,
       ...r.catalogoAjustes,
@@ -325,6 +347,7 @@ function desdeArchivo(): Contenido {
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
+    legal: { ...datos.legal, avisoLegalHtml: '', privacidadHtml: '', cookiesHtml: '', condicionesHtml: '' },
     redirecciones: [],
   };
 }

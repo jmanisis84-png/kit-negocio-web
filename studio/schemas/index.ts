@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces'];
+export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'cookies', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces'];
 
 const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
 
@@ -159,6 +159,52 @@ const bloqueBoton = defineType({
   },
 });
 
+const bloqueTabla = defineType({
+  name: 'bloqueTabla',
+  title: 'Tabla comparativa',
+  type: 'object',
+  fields: [
+    texto('titulo', 'Título de la tabla (opcional)'),
+    defineField({
+      name: 'columnas',
+      title: 'Columnas (cabecera)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Por ejemplo: Opción, Precio, Ideal para…',
+      validation: (r) => r.required().min(1),
+    }),
+    defineField({
+      name: 'filas',
+      title: 'Filas de datos',
+      type: 'array',
+      of: [{
+        type: 'object',
+        name: 'filaTabla',
+        title: 'Fila',
+        fields: [
+          defineField({
+            name: 'celdas',
+            title: 'Valores de la fila (en el mismo orden que las columnas)',
+            type: 'array',
+            of: [{ type: 'string' }],
+          }),
+        ],
+        preview: {
+          select: { celdas: 'celdas' },
+          prepare: ({ celdas }) => ({ title: Array.isArray(celdas) && celdas.length ? celdas.join(' · ') : 'Fila vacía' }),
+        },
+      }],
+    }),
+  ],
+  preview: {
+    select: { title: 'titulo', cols: 'columnas' },
+    prepare: ({ title, cols }) => ({
+      title: title || 'Tabla comparativa',
+      subtitle: Array.isArray(cols) && cols.length ? cols.join(' | ') : 'Sin columnas',
+    }),
+  },
+});
+
 const textoLibre = (name: string, title: string, extra: Record<string, unknown> = {}) =>
   defineField({
     name,
@@ -195,6 +241,7 @@ const textoLibre = (name: string, title: string, extra: Record<string, unknown> 
       { type: 'bloqueGaleria' },
       { type: 'bloqueRecuadro' },
       { type: 'bloqueBoton' },
+      { type: 'bloqueTabla' },
       { type: 'bloqueHtml' },
     ],
     ...extra,
@@ -448,6 +495,22 @@ const reservas = defineType({
   preview: { prepare: () => ({ title: 'Reservas con Google Calendar' }) },
 });
 
+const cookies = defineType({
+  name: 'cookies', title: 'Banner de cookies', type: 'document',
+  fields: [
+    interruptor('mostrar', 'Activar banner de cookies', false, {
+      description: 'Muestra el banner compacto de consentimiento. Si tienes GA4, GTM o píxel de Meta rellenos, se muestra automáticamente por ley aunque esté apagado.',
+    }),
+    parrafo('texto', 'Mensaje del banner', {
+      description: 'Explica de forma breve qué cookies usas. Al final se añade el enlace a /privacidad.',
+    }),
+    texto('textoAceptar', 'Texto del botón aceptar'),
+    texto('textoRechazar', 'Texto del botón rechazar'),
+    texto('textoEnlace', 'Texto del enlace a privacidad'),
+  ],
+  preview: { prepare: () => ({ title: 'Banner de cookies' }) },
+});
+
 const buscadores = defineType({
   name: 'buscadores', title: 'Google, IA y buscadores', type: 'document',
   fields: [
@@ -498,6 +561,18 @@ const legal = defineType({
     }),
     texto('plazoEntrega', 'Condiciones de venta: plazo de entrega', { description: 'Solo se usa si algún producto tiene enlace de pago. Productos físicos: 3 a 5 días laborables en la península. Digitales: cómo se entrega, por ejemplo «enlace de descarga en la página tras el pago y por email».' }),
     parrafo('devoluciones', 'Condiciones de venta: devoluciones (solo productos físicos)', { description: 'Solo se usa si algún producto tiene enlace de pago. Por ejemplo: 14 días naturales desde la recepción, con el producto sin usar.' }),
+    textoLibre('avisoLegalTexto', 'Aviso legal personalizado (opcional)', {
+      description: 'Si lo rellenas, sustituye al texto automático de /aviso-legal. Si lo dejas vacío, se usa el borrador automático con tus datos.',
+    }),
+    textoLibre('privacidadTexto', 'Política de privacidad personalizada (opcional)', {
+      description: 'Si la rellenas, sustituye al texto automático de /privacidad. Si la dejas vacía, se usa el borrador automático.',
+    }),
+    textoLibre('cookiesTexto', 'Política de cookies personalizada (opcional)', {
+      description: 'Se publica en /politica-de-cookies. Si la dejas vacía, se muestra un resumen automático según tus ajustes de cookies y analítica.',
+    }),
+    textoLibre('condicionesTexto', 'Términos y condiciones / Condiciones de uso (opcional)', {
+      description: 'Activa y personaliza la página /condiciones (ToS / condiciones de contratación o venta). Si la dejas vacía y no hay tienda, /condiciones no se publica.',
+    }),
   ],
   preview: { prepare: () => ({ title: 'Datos legales' }) },
 });
@@ -626,6 +701,22 @@ const entrada = defineType({
     texto('autorRol', 'Cargo o especialidad de quien firma (opcional)', {
       group: 'organizacion',
       description: 'Refuerza la credibilidad ante lectores, Google y asistentes de IA (por ejemplo: «Paisajista en Madrid · 10 años de experiencia»).',
+    }),
+    texto('autorUrl', 'Enlace al perfil del autor/a (opcional)', {
+      group: 'organizacion',
+      description: 'Tu web, /sobre-mi, GitHub o LinkedIn. Empieza por / o https://',
+      validation: (r) => r.custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return !s || /^(\/|https:\/\/)[^\s]*$/.test(s) ? true : 'Debe empezar por / o https://';
+      }),
+    }),
+    defineField({
+      name: 'autorImagen',
+      title: 'Foto del autor/a (opcional)',
+      type: 'image',
+      group: 'organizacion',
+      description: 'Refuerza la autoría (E-E-A-T) junto al nombre en la cabecera del artículo.',
+      options: { hotspot: true, accept: FORMATOS_IMAGEN },
     }),
     defineField({
       name: 'actualizada', title: 'Fecha de última actualización', type: 'date', group: 'organizacion',
@@ -917,4 +1008,4 @@ const redireccion = defineType({
   },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, cookies, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueTabla, bloqueHtml];
