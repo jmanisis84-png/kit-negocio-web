@@ -6,6 +6,7 @@ const c = await getContenido();
   <section id="preguntas">
     <div class="contenedor">
       <h2>Preguntas frecuentes</h2>
+    <p class="flog-sub">Lo que preguntan siempre, respondido a lo bruto</p>
       {c.preguntas.map((p) => (
         <details>
           <summary>{p.pregunta}</summary>

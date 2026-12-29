@@ -3,46 +3,98 @@ import { delDibujoAlPersonaje as serie } from '../data/del-dibujo-al-personaje';
 import { portfolioRevision } from '../data/portfolio-revision';
 import { getContenido } from '../lib/contenido';
 const { negocio } = await getContenido();
+// Carpeta Archivo: bocetos, estudios y versiones anteriores.
+const enArchivo = new Set([
+  'good-rabbits|Miami',
+  'good-rabbits|San Fermín',
+  'retrato-gafas|Retrato fotorrealista',
+  'hojas-de-personaje|Hoja de referencia · Arcilla gris',
+  'demonio-conejo|Versión escultórica',
+  'wakala|Colección textil',
+  'metamorfosis|Acabado blanco',
+  'hombre-rosa|Acabado en plastilina',
+  'hombre-rosa|Dibujo original',
+  'cultura-urbana|Grupo punk · 1985',
+  'gato-rey|Estudios de ambiente',
+  'robot-pelo-azul|Tres variantes',
+  'robot-pelo-azul|Hoja de personaje',
+  'plastiout-502|502 · Storyboard de ocho planos',
+  'moda-extraterrestre|Estudio de pose',
+  'perro-bar|Versión fotorrealista'
+]);
+const series = portfolioRevision
+  .map((s) => ({ ...s, piezas: s.piezas.filter((p) => !enArchivo.has(`${s.id}|${p.titulo}`)) }))
+  .filter((s) => s.piezas.length > 0);
+const archivo = portfolioRevision.flatMap((s) =>
+  s.piezas.filter((p) => enArchivo.has(`${s.id}|${p.titulo}`)).map((p) => ({ ...p, serie: s.titulo, serieEn: s.en }))
+);
+const totalFotos = series.reduce((n, s) => n + s.piezas.length, 0);
 ---
 <section id="portfolio" aria-labelledby="titulo-portfolio">
   <div class="portfolio-cabecera">
-    <h2 id="titulo-portfolio" data-en="Portfolio">Portfolio</h2>
+    <div>
+      <h2 id="titulo-portfolio" data-en="Portfolio">Portfolio</h2>
+      <p class="flog-sub">{totalFotos} fotos en {series.length} series · mira los bichos, ho</p>
+    </div>
     <details class="portfolio-indice"><summary data-en="Explore projects">Explorar proyectos</summary>
-      <nav aria-label={`Series de ${negocio.nombre}`}>{portfolioRevision.map(({ id, titulo, en }) => <a href={`#${id}`} data-en={en}>{titulo}</a>)}</nav>
+      <nav aria-label={`Series de ${negocio.nombre}`}>{series.map(({ id, titulo, en }) => <a href={`#${id}`} data-en={en}>{titulo}</a>)}<a href="#archivo">Archivo</a></nav>
     </details>
   </div>
-  {portfolioRevision.map(({ id, titulo, en, piezas }) => (
+  <p class="flog-ff-tira"><strong>FF:</strong> <a href="#zen">ZEN</a> · <a href="#gato-rey">Gato Rey</a> · <a href="#medusa">Medusa</a> · <a href="#bruto">BRUTO</a> · <a href="#robot-pelo-azul">Robot de pelo azul</a></p>
+  {series.map(({ id, titulo, en, piezas }) => (
     <div class="portfolio-serie" id={id}>
       <h3>
         {id === serie.id
           ? <a href={serie.url} data-en={en}>{titulo}</a>
           : <span data-en={en}>{titulo}</span>}
+        <small> ({piezas.length})</small>
       </h3>
       <div class="portfolio-obras">
-        {piezas.map((pieza) => {
+        {piezas.map((pieza, i) => {
           const imagen = `/portfolio/${pieza.archivo}`;
+          const pie = id === 'criaturas-trio' ? `${i + 1} · ${i === 0 ? 'El dibujo previo' : pieza.titulo}` : pieza.titulo;
           return <figure>
             <a href={imagen} data-obra={pieza.titulo} data-obra-en={pieza.en} aria-label={`Ampliar: ${pieza.titulo}`}>
               <img src={imagen} alt={pieza.titulo} width={pieza.width} height={pieza.height} loading="lazy" decoding="async" />
             </a>
-            <figcaption data-en={pieza.en}>{pieza.titulo}</figcaption>
+            <figcaption data-en={pieza.en}>{pie}</figcaption>
           </figure>;
         })}
       </div>
     </div>
   ))}
 </section>
+<section id="archivo" aria-labelledby="titulo-archivo">
+  <div class="portfolio-cabecera">
+    <div>
+      <h2 id="titulo-archivo">Archivo</h2>
+      <p class="flog-sub">Bocetos, estudios y versiones anteriores · {archivo.length} fotos guardadas</p>
+    </div>
+    <a class="flog-volver" href="#portfolio">↑ Portfolio</a>
+  </div>
+  <div class="portfolio-obras archivo-obras">
+    {archivo.map((pieza) => {
+      const imagen = `/portfolio/${pieza.archivo}`;
+      return <figure>
+        <a href={imagen} data-obra={pieza.titulo} data-obra-en={pieza.en} aria-label={`Ampliar: ${pieza.titulo}`}>
+          <img src={imagen} alt={pieza.titulo} width={pieza.width} height={pieza.height} loading="lazy" decoding="async" />
+        </a>
+        <figcaption><span data-en={pieza.serieEn}>{pieza.serie}</span> · <span data-en={pieza.en}>{pieza.titulo}</span></figcaption>
+      </figure>;
+    })}
+  </div>
+</section>
 <dialog id="visor-portfolio" aria-labelledby="obra-ampliada">
   <div class="visor-cabecera"><h2 id="obra-ampliada"></h2><form method="dialog"><button autofocus data-en="Close">Cerrar</button></form></div>
   <img alt="" />
 </dialog>
 <script>
-  const portfolio = document.querySelector('#portfolio');
+  const zona = document.querySelector('main');
   const visor = document.querySelector<HTMLDialogElement>('#visor-portfolio');
   const foto = visor?.querySelector('img');
   const titulo = visor?.querySelector('#obra-ampliada');
-  if (portfolio && visor && foto && titulo && typeof visor.showModal === 'function') {
-    portfolio.addEventListener('click', (evento) => {
+  if (zona && visor && foto && titulo && typeof visor.showModal === 'function') {
+    zona.addEventListener('click', (evento) => {
       if (!(evento instanceof MouseEvent) || !(evento.target instanceof Element) || evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
       const enlace = evento.target.closest<HTMLAnchorElement>('a[data-obra]');
       if (!enlace) return;
@@ -55,33 +107,3 @@ const { negocio } = await getContenido();
   }
   document.querySelectorAll<HTMLAnchorElement>('.portfolio-indice nav a').forEach(a => a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
 </script>
-<style>
-  #portfolio {padding: 2rem 0 3rem;background:#112c23;color:#f7f4e3;overflow:clip;}
-  .portfolio-cabecera {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 clamp(1rem,4vw,4rem);margin:0 0 2rem;}
-  .portfolio-cabecera h2 {color:inherit;margin:0;white-space:nowrap;}
-  .portfolio-indice {position:relative;border:0;color:#deed83;padding:0;}
-  .portfolio-indice nav {position:absolute;right:0;top:100%;width:min(19rem,80vw);max-height:70dvh;overflow:auto;background:#183c30;z-index:5;padding:.75rem;box-shadow:0 4px 20px #0005;}
-  .portfolio-indice a {display:block;color:#f7f4e3;text-decoration:none;padding:.35rem .5rem;}
-  .portfolio-indice a:hover {color:#deed83;}
-  @media (max-width: 24rem) {
-    .portfolio-cabecera {flex-direction:column;align-items:flex-start;gap:.5rem;}
-    .portfolio-indice nav {left:0;right:auto;max-height:55dvh;}
-  }
-  .portfolio-serie h3 a {color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;}
-  .portfolio-serie {scroll-margin-top:1rem;}
-  .portfolio-serie + .portfolio-serie {margin-top:3rem;border-top:1px solid #f7f4e333;padding-top:1.75rem;}
-  .portfolio-serie h3 {color:#f7f4e3;font-size:clamp(1.35rem,3vw,2.1rem);margin:0 0 1rem;padding-inline:clamp(1rem,4vw,4rem);}
-  .portfolio-obras {display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;}
-  figure {margin:0;min-width:0;}
-  figure a {display:block;width:100%;background:#10271f;}
-  figure img {display:block;width:100%;height:auto;max-height:none;object-fit:contain;}
-  figcaption {color:#cbd9ce;padding:.45rem clamp(1rem,4vw,4rem);font-size:.875rem;}
-  dialog {width:96vw;max-width:none;max-height:96dvh;padding:.75rem;border:1px solid #52645c;background:#112c23;color:#f7f4e3;}
-  dialog::backdrop {background:#080d0bea;}
-  dialog[open] {display:flex;flex-direction:column;}
-  dialog img {min-height:0;width:100%;height:auto;max-height:82dvh;object-fit:contain;}
-  .visor-cabecera {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem;}
-  .visor-cabecera h2 {margin:0;color:inherit;font:650 1rem/1.3 system-ui,sans-serif;letter-spacing:normal;}
-  .visor-cabecera form {margin:0;}
-  .visor-cabecera button {background:#deed83;color:#112c23;padding:.45rem .8rem;border:0;font:inherit;}
-</style>

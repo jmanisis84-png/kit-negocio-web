@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PortadaWajeto from '../components/PortadaWajeto.astro';
 import '../styles/wajeto.css';
 import '../styles/wajeto-revision.css';
+import '../styles/wajeto-fotolog.css';
 import Portfolio from '../components/Portfolio.astro';
 import Services from '../components/Services.astro';
 import About from '../components/About.astro';
@@ -18,10 +19,12 @@ import PropuestaWajeto from '../components/PropuestaWajeto.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 const imagen = '/portfolio/inventario/5c72e992-3e81-4562-90f7-ffb80c6ef42a-1_all_21163.webp';
 const imagenAlt = 'ZEN, androide retrofuturista en turquesa y crema';
+const portada = '/portada-love-hate.svg';
+const portadaAlt = 'Cara de chica robot de pelo azul turquesa con LOVE y HATE en los ojos';
 ---
 <BaseLayout clasePagina="wajeto" {imagen} {imagenAlt}>
   <DatosEstructurados slot="head" />
-  <PortadaWajeto {imagen} {imagenAlt} />
+  <PortadaWajeto imagen={portada} imagenAlt={portadaAlt} />
   <Portfolio />
   <Services />
   <Secciones lugar="despues-servicios" />

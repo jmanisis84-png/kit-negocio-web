@@ -5,6 +5,7 @@ const { negocio } = await getContenido();
 <section id="contacto" class="propuesta-wajeto" aria-labelledby="titulo-propuesta">
   <div class="contenedor">
     <h2 id="titulo-propuesta" data-en="Tell me your idea">Cuéntame tu idea</h2>
+    <p class="flog-sub">Guestbook · firma aquí tu propuesta</p>
     <p data-en={`Send your idea, drawing or collaboration proposal to ${negocio.nombre}, with no commitment.`}>Envía a {negocio.nombre} tu idea, dibujo o propuesta de colaboración, sin compromiso.</p>
     <form name="propuesta-wajeto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="campo-trampa" enctype="multipart/form-data">
       <input type="hidden" name="form-name" value="propuesta-wajeto" />

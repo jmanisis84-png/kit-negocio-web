@@ -2,24 +2,36 @@
 import { getContenido } from '../lib/contenido';
 const { portada } = await getContenido();
 const { imagen, imagenAlt } = Astro.props;
+const hoy = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 ---
-<section class="portada-wajeto" aria-labelledby="titulo-wajeto">
-  <div class="contenedor portada-wajeto-interior">
-    <div class="portada-wajeto-texto">
-      <p class="portada-wajeto-epigrafe">PLASTIOUT · 2080</p>
+<section class="portada-wajeto flog" aria-labelledby="titulo-wajeto">
+  <div class="contenedor flog-hoja">
+    <div class="flog-perfil">
+      <img class="flog-avatar" src={imagen} alt={imagenAlt} width="1318" height="989" fetchpriority="high" />
+      <p class="flog-usuario">wajeto · xX brut astur Xx</p>
       <h1 id="titulo-wajeto">WAJETO</h1>
       <p class="wajeto-titular" data-en="Character design with an identity of its own">Diseño de personajes con identidad propia</p>
+      <p class="flog-contadores"><strong>96</strong> fotos · <strong>34</strong> series · <strong>16</strong> en Archivo</p>
+      <div class="acciones">
+        <a class="boton" href="#portfolio" data-en="Explore portfolio">Mira los bichos</a>
+        <a class="boton secundario" href="#contacto" data-en="Tell me your idea">Escríbeme, ho</a>
+      </div>
+      <p class="flog-ff"><a href="#portfolio">Agregar a FF</a> · <a href="#contacto">Firmar el guestbook</a> · <a href="#archivo">Archivo</a></p>
+    </div>
+    <div class="flog-foto-dia">
+      <p class="flog-fecha">{hoy} · foto del día · <a href="#portfolio">anterior</a> / <a href="#servicios">siguiente</a></p>
+      <figure class="portada-wajeto-figura">
+        <img src={imagen} alt={imagenAlt} width="1318" height="989" fetchpriority="high" />
+        <figcaption data-en="Blue-haired robot · LOVE / HATE">Robot de pelo azul · LOVE / HATE</figcaption>
+      </figure>
+      <p class="portada-wajeto-epigrafe">PLASTIOUT · 2080 · esto ye a lo bruto</p>
       <p class="portada-wajeto-lema" data-en="We have to create machines that allow us to keep making machines, because what a machine will never do is make machines.">Tenemos que crear máquinas que nos permitan seguir fabricando máquinas, porque lo que no va a hacer nunca una máquina es fabricar máquinas.</p>
       <p class="portada-wajeto-universo" data-en="Astur-Leonese psychotropical clay">Plastilina psicotropical asturleonesa</p>
       <p class="portada-wajeto-presentacion" data-en="An independent creative space for character design, illustration and AI-assisted visual experiments.">{portada.presentacion}</p>
-      <div class="acciones">
-        <a class="boton" href="#portfolio" data-en="Explore portfolio">Ver portfolio</a>
-        <a class="boton secundario" href="#contacto" data-en="Tell me your idea">Cuéntame tu idea</a>
+      <div class="flog-firmas" aria-label="Notas">
+        <p><strong>wajeto:</strong> nun pidas permisu, mira y ya.</p>
+        <p><strong>wajeto:</strong> personajes raros, ideas que se salen del molde.</p>
       </div>
     </div>
-    <figure class="portada-wajeto-figura">
-      <img src={imagen} alt={imagenAlt} width="1404" height="1536" fetchpriority="high" />
-      <figcaption data-en="ZEN · Retrofuturistic android">ZEN · Androide retrofuturista</figcaption>
-    </figure>
   </div>
 </section>

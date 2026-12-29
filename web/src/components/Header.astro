@@ -10,6 +10,7 @@ const inicio = Astro.url.pathname === '/';
     <nav aria-label="Principal">
       <a href="/" data-en="Home">Inicio</a>
       <a href="/#portfolio">Portfolio</a>
+      <a href="/#archivo">Archivo</a>
       {c.servicios.length > 0 && <a href="/#servicios" data-en="Services">Servicios</a>}
       {!inicio && <>{catalogoVisible(c) && <a href="/catalogo">{c.catalogo.titulo}</a>}{menuPaginas.map(p => <a href={`/${p.slug}`}>{p.textoMenu || p.titulo}</a>)}{c.blog.mostrar && <a href="/blog">Blog</a>}</>}
       <a class="wajeto-cta-nav" href="/#contacto" data-en="Tell me your idea">Cuéntame tu idea</a>
